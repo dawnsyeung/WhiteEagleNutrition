@@ -180,6 +180,22 @@
     /></noscript>
     <!-- End Meta Pixel Code -->
       <meta property="og:site_name" content="White Eagle Nutrition" />
+    <style>
+      .ehome-video { padding: clamp(2rem, 5vw, 4rem) 0; }
+      .ehome-video__card {
+        max-width: 52rem; margin: 0 auto; padding: clamp(1.25rem, 4vw, 3rem);
+        display: grid; gap: 1rem; justify-items: start;
+        background: #f5f2e9; color: #24382d; border: 1px solid #ded8c8; border-radius: 1rem;
+      }
+      .ehome-video__card h2 { margin: .3rem 0 .55rem; }
+      .ehome-video__card p { margin-bottom: 0; }
+      .ehome-video__card [data-home-video] { width: 100%; }
+      .ehome-video__card iframe {
+        display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 210px;
+        border: 0; border-radius: .75rem; background: #111;
+      }
+      .ehome-video__fallback a { text-decoration: underline; }
+    </style>
   </head>
   <body class="page-home">
     <header class="site-header" id="top">
@@ -343,6 +359,27 @@
               <blockquote>&ldquo;We recently got our generously sized sample of dried black soldier fly larvae from White Eagle Nutrition. Shipment got here fast. Quality product that all my chickens and ducks love! Would definitely recommend!&rdquo;</blockquote>
               <p class="ehome-review-card__source"><strong>Nason Wirtley</strong> &mdash; Facebook recommendation</p>
             </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="ehome-video" id="watch" aria-labelledby="ehome-video-heading">
+        <div class="container">
+          <div class="ehome-video__card">
+            <div>
+              <p class="eyebrow">From White Eagle Nutrition</p>
+              <h2 id="ehome-video-heading">See our chicken treats in action.</h2>
+              <p>Watch the Short and explore our dried larvae for chickens.</p>
+            </div>
+            <div data-home-video>
+              <a class="btn btn-primary" data-home-video-play href="https://www.youtube.com/shorts/KkxI8F2GEXU">
+                <span aria-hidden="true">▶</span> Play video
+              </a>
+            </div>
+            <p><a href="products.html#dried-larvae">Shop dried larvae</a></p>
+            <p class="ehome-video__fallback" data-home-video-fallback hidden>
+              <a href="https://www.youtube.com/shorts/KkxI8F2GEXU">Watch on YouTube</a>
+            </p>
           </div>
         </div>
       </section>
@@ -592,5 +629,26 @@
     <a href="products.html" class="mobile-shop-cta" aria-label="Shop now">SHOP NOW</a>
     <a href="#top" class="scroll-top" aria-label="Back to top">↑</a>
     <script src="assets/js/main.js" defer></script>
+    <script>
+      (() => {
+        const play = document.querySelector('[data-home-video-play]');
+        const mount = document.querySelector('[data-home-video]');
+        const fallback = document.querySelector('[data-home-video-fallback]');
+        if (!play || !mount || !fallback) return;
+        play.addEventListener('click', (event) => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          const player = document.createElement('iframe');
+          player.title = 'White Eagle Nutrition chicken treats on YouTube';
+          player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+          player.allowFullscreen = true;
+          player.referrerPolicy = 'strict-origin-when-cross-origin';
+          player.src = 'https://www.youtube-nocookie.com/embed/KkxI8F2GEXU?autoplay=1&playsinline=1&rel=0';
+          fallback.hidden = false;
+          mount.replaceChildren(player);
+          player.focus();
+        });
+      })();
+    </script>
   </body>
 </html>
