@@ -181,6 +181,21 @@
     <!-- End Meta Pixel Code -->
       <meta property="og:site_name" content="White Eagle Nutrition" />
     <style>
+      .ehome-rewards { padding: clamp(1.25rem, 4vw, 3rem) 0; scroll-margin-top: 6rem; }
+      .ehome-rewards__card {
+        display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+        align-items: center; gap: clamp(1.2rem, 5vw, 3.75rem);
+        max-width: 60rem; margin: 0 auto; padding: clamp(1rem, 3.5vw, 2rem);
+        border: 1px solid #dfd2b7; border-radius: 1rem; background: #fff7e6; color: #102839;
+      }
+      .ehome-rewards__card img { display: block; width: 100%; height: auto; border-radius: .65rem; }
+      .ehome-rewards__card h2 { color: inherit; margin: .25rem 0 .5rem; }
+      .ehome-rewards__card .eyebrow { color: #695124; }
+      .ehome-rewards__terms { display: block; margin-top: .75rem; color: #435057; }
+      @media (max-width: 40rem) {
+        .ehome-rewards__card { grid-template-columns: minmax(0, 1fr); }
+        .ehome-rewards__card img { grid-row: 2; width: min(100%, 19rem); justify-self: center; }
+      }
       .ehome-video { padding: clamp(2rem, 5vw, 4rem) 0; }
       .ehome-video__card {
         max-width: 52rem; margin: 0 auto; padding: clamp(1.25rem, 4vw, 3rem);
@@ -260,6 +275,21 @@
             <img src="assets/images/optimized/fencepeer.webp" alt="Garden vegetables and soil beds" width="1000" height="558" loading="lazy" decoding="async" />
             <img src="assets/images/optimized/basket.webp" alt="Clean kraft product packaging" width="1000" height="667" loading="lazy" decoding="async" />
             <img src="assets/images/optimized/chickenportrait.webp" alt="Macro feed detail and natural pecking" width="1000" height="685" loading="lazy" decoding="async" />
+          </div>
+        </div>
+      </section>
+
+      <section class="ehome-rewards" id="rewards" aria-labelledby="rewards-heading">
+        <div class="container">
+          <div class="ehome-rewards__card">
+            <img src="assets/images/optimized/white-eagle-rewards.webp" alt="" width="720" height="776" loading="lazy" decoding="async" />
+            <div>
+              <p class="eyebrow">Shop &amp; earn</p>
+              <h2 id="rewards-heading">White Eagle Rewards</h2>
+              <p>Earn <strong>1 point per $1</strong> spent on products. Redeem <strong>100 points for $2 off</strong> a future order.</p>
+              <a class="btn btn-primary" href="https://whiteeaglenutrition.myshopify.com/#ba-loyalty-home">Join White Eagle Rewards</a>
+              <small class="ehome-rewards__terms">Shipping and tax do not earn points. Rewards apply to one-time purchases.</small>
+            </div>
           </div>
         </div>
       </section>
