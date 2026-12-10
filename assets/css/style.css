@@ -126,7 +126,7 @@ img {
   display: inline-block;
   width: 40px;
   height: 40px;
-  background: url('../images/logo-header.webp') center / contain no-repeat;
+  background: url('../images/logo-header-feather.png') left center / contain no-repeat;
   overflow: hidden;
   text-indent: -9999px;
   white-space: nowrap;
@@ -153,12 +153,15 @@ img {
   color: var(--color-muted);
 }
 
-/* Header logo emphasis (bigger + horizontally stretched wordmark). */
+/* Header logo: feather wordmark. Height follows the image so a
+   narrower box scales it instead of cropping or stretching it. */
 .site-header .logo-mark {
-  /* Use the full wordmark image in the header. */
   width: 344px;
-  height: 54px;
-  max-width: 60vw;
+  max-width: min(100%, 60vw);
+  height: auto;
+  aspect-ratio: 337 / 53;
+  min-width: 0;
+  flex: 1 1 auto;
   background-position: left center;
 }
 
@@ -178,8 +181,8 @@ img {
 @media (max-width: 640px) {
   .site-header .logo-mark {
     width: 252px;
-    height: 40px;
-    max-width: 68vw;
+    max-width: min(100%, 68vw);
+    height: auto;
   }
 
   .site-header .logo-text {
@@ -1789,6 +1792,10 @@ img {
   margin-bottom: 0.6rem;
 }
 
+.citations a {
+  overflow-wrap: anywhere;
+}
+
 .blog-grid article {
   display: flex;
   flex-direction: column;
@@ -2254,6 +2261,14 @@ img {
   padding: 4rem 0 5rem;
 }
 
+/* The policy page container rule also matches the header bar.
+   Keep the shared header on the same width and padding as other pages
+   so the wide wordmark is not padded into a tall, clipped bar. */
+.page-policy .site-header .container {
+  max-width: none;
+  padding: 0.85rem 0;
+}
+
 .policy h2 {
   margin-top: 2.5rem;
 }
@@ -2302,7 +2317,9 @@ img {
   flex: 0 0 auto;
 }
 
-@media (max-width: 1024px) {
+/* Inline nav plus the feather wordmark and the shop button need about
+   1340px. Below that, keep the wordmark full size and use the menu button. */
+@media (max-width: 1340px) {
   .site-header .container {
     width: min(var(--max-width), 92vw);
   }
@@ -2323,7 +2340,8 @@ img {
     white-space: nowrap;
   }
 
-  .site-header > .container {
+  .site-header > .container,
+  .page-policy .site-header .container {
     padding: 0.7rem 0;
   }
 
@@ -2346,6 +2364,7 @@ img {
   }
 
   .site-nav.is-open {
+    position: fixed;
     transform: translateY(0);
     opacity: 1;
     pointer-events: auto;
@@ -2382,7 +2401,9 @@ img {
   .cart-toggle {
     margin-left: 0.65rem;
   }
+}
 
+@media (max-width: 1024px) {
   .bsfl-benefits .container,
   .whitepaper .container,
   .bundle .container,
@@ -2572,8 +2593,8 @@ img {
 
   .site-header .logo-mark {
     width: 168px;
-    height: 34px;
-    max-width: 56vw;
+    max-width: min(100%, 56vw);
+    height: auto;
   }
 
   .btn {
@@ -4714,18 +4735,39 @@ button {
   box-shadow: none;
 }
 
+.site-header .logo {
+  /* Shrink the wordmark before the shop button is pushed off-screen. */
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 344px;
+}
+
+.site-header > .container > .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+@media (min-width: 1025px) {
+  .site-nav {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-header > .container > .btn {
+    white-space: normal;
+    max-width: 7.4rem;
+    text-align: center;
+    line-height: 1.05;
+  }
+}
+
 .site-header .logo-mark {
-  width: 76px;
-  height: 76px;
-  max-width: none;
-  background-image: url('../images/logo-header.png');
-  background-image: image-set(
-    url('../images/logo-header.webp') type('image/webp'),
-    url('../images/logo-header.png') type('image/png')
-  );
-  background-position: center;
+  background-image: url('../images/logo-header-feather.png');
+  background-position: left center;
   background-size: contain;
-  border-radius: 50%;
+  background-repeat: no-repeat;
+  border-radius: 0;
 }
 
 .footer__brand .logo {
@@ -5079,12 +5121,6 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 @media (max-width: 640px) {
-  .site-header .logo-mark {
-    width: 60px;
-    height: 60px;
-    max-width: none;
-  }
-
   .nellies-logo-panel {
     width: 100%;
   }

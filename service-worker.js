@@ -1,6 +1,6 @@
 /* eslint-disable no-restricted-globals */
 (() => {
-  const VERSION = 'wen-brand-v9';
+  const VERSION = 'wen-brand-v10';
   const CORE_ASSETS = [
     '/',
     '/index.html',
@@ -11,7 +11,7 @@
     '/manifest.webmanifest',
     '/assets/images/favicon-32.png',
     '/assets/images/logo.png',
-    '/assets/images/logo-header.webp'
+    '/assets/images/logo-header-feather.png'
   ];
 
   self.addEventListener('install', (event) => {

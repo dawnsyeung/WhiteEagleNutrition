@@ -568,7 +568,7 @@
   const setupNavigation = () => {
     if (!navToggle || !nav) return;
 
-    const isMobileNavViewport = () => window.matchMedia('(max-width: 1024px)').matches;
+    const isMobileNavViewport = () => window.matchMedia('(max-width: 1340px)').matches;
 
     setNavOpen(false);
 
