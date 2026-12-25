@@ -446,11 +446,12 @@ const renderProductDetailHtml = ({ mappedProduct, jsonLdGraph }) => {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oswald:wght@500;600;700&family=Rye&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/assets/css/style.css" />
-    <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
     <link rel="canonical" href="${escapeHtml(mappedProduct.detailUrl)}" />
     <meta property="og:type" content="product" />
     <meta property="og:title" content="${escapeHtml(mappedProduct.title)} | White Eagle Nutrition" />
@@ -462,6 +463,18 @@ const renderProductDetailHtml = ({ mappedProduct, jsonLdGraph }) => {
     <meta name="twitter:title" content="${escapeHtml(mappedProduct.title)} | White Eagle Nutrition" />
     <meta name="twitter:description" content="${escapeHtml(metaDescription)}" />
     <meta name="twitter:image" content="${escapeHtml(firstImage)}" />
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17813054995"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'AW-17813054995', {
+        linker: {
+          domains: ['whiteeaglenutrition.com', 'www.whiteeaglenutrition.com', 'whiteeaglenutrition.myshopify.com']
+        }
+      });
+    </script>
     <script type="application/ld+json">
 ${serializeJsonLd(jsonLdGraph)
   .split('\n')

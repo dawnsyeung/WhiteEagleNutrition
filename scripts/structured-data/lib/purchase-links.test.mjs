@@ -18,6 +18,8 @@ test('product detail pages preserve reviews and social links across builds', () 
     const html = read(`products/${file}`);
     assert.ok(html.includes('class="social-links"'));
     assert.ok(!html.includes('/products?variant='));
+    assert.ok(html.includes('AW-17813054995'));
+    assert.ok(html.includes('whiteeaglenutrition.myshopify.com'));
   }
   assert.ok(read('index.html').includes('https://earlylight.bio'));
 });
