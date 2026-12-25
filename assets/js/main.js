@@ -1261,10 +1261,38 @@
   var site = 'whiteeaglenutrition.com';
   if (window.__shopifyReferralReady || ![site, 'www.' + site].includes(location.hostname)) return;
   window.__shopifyReferralReady = true;
+  var clickIdKeys = ['gclid', 'gbraid', 'wbraid'];
+  var clickIdStoreKey = 'wen_google_ads_click_ids';
   function denied() {
     return navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' ||
       (window.posthog && typeof window.posthog.has_opted_out_capturing === 'function' && window.posthog.has_opted_out_capturing() === true);
   }
+  function readStoredClickIds() {
+    try {
+      var raw = window.sessionStorage && sessionStorage.getItem(clickIdStoreKey);
+      var parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+  function rememberClickIds() {
+    if (denied()) return;
+    var current;
+    try { current = new URL(location.href); } catch (_) { return; }
+    var stored = readStoredClickIds();
+    var changed = false;
+    clickIdKeys.forEach(function (key) {
+      var value = current.searchParams.get(key);
+      if (value) {
+        stored[key] = value;
+        changed = true;
+      }
+    });
+    if (!changed) return;
+    try { sessionStorage.setItem(clickIdStoreKey, JSON.stringify(stored)); } catch (_) {}
+  }
+  rememberClickIds();
   document.addEventListener('click', function (event) {
     var link = event.target && event.target.closest && event.target.closest('a[href]');
     if (!link || event.defaultPrevented || denied()) return;
@@ -1272,9 +1300,18 @@
     try { target = new URL(link.href, location.href); } catch (_) { return; }
     if (target.protocol !== 'https:' || target.hostname !== 'whiteeaglenutrition.myshopify.com' || target.username || target.password) return;
     // Preserve the product, variant, quantity and existing campaign values.
-    // No cookies, customer identifiers or incoming query values are copied.
+    // Copy only Google Ads click IDs from the current URL or this tab's session.
+    // Other inbound query values, cookies and customer identifiers stay behind.
     if (!target.searchParams.has('utm_source')) target.searchParams.set('utm_source', site);
     if (!target.searchParams.has('utm_medium')) target.searchParams.set('utm_medium', 'referral');
+    var incoming;
+    try { incoming = new URL(location.href); } catch (_) { incoming = null; }
+    var stored = readStoredClickIds();
+    clickIdKeys.forEach(function (key) {
+      if (target.searchParams.has(key)) return;
+      var value = (incoming && incoming.searchParams.get(key)) || stored[key];
+      if (value) target.searchParams.set(key, value);
+    });
     link.href = target.href;
     var client = window.posthog;
     if (client && typeof client.capture === 'function') {
