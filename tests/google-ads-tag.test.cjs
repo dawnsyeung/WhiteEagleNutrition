@@ -46,3 +46,9 @@ test('generated product pages load the existing PostHog project',()=>{
   assert.ok(generator.includes('POSTHOG_SNIPPET'));
   assert.ok(commerce.includes('phc_mWecd5gQP9g3xt2yI4VbfuDQg9rCcTNhBZnNPmr09x6'));
 });
+
+test('sold-out products do not render an active primary buy button',()=>{
+  const generator=fs.readFileSync('scripts/structured-data/generate.mjs','utf8');
+  assert.ok(generator.includes('orderedVariants.find((variant) => variant.availableForSale)'));
+  assert.equal(generator.includes('availableForSale) || orderedVariants[0]'), false);
+});

@@ -497,9 +497,9 @@ const renderProductDetailHtml = ({ mappedProduct, jsonLdGraph, sampleProduct }) 
       })
     )
     .join('\n');
-  const primaryVariant = orderedVariants.find((variant) => variant.availableForSale) || orderedVariants[0];
+  const primaryVariant = orderedVariants.find((variant) => variant.availableForSale);
   const primaryUrl = primaryVariant ? variantOfferUrl(mappedProduct.purchaseBaseUrl, primaryVariant.id) : '#variant-options-heading';
-  const primaryLabel = primaryVariant ? buyButtonLabel(mappedProduct, primaryVariant) : 'Choose an option';
+  const primaryLabel = primaryVariant ? buyButtonLabel(mappedProduct, primaryVariant) : 'Out of stock';
   const sampleCta =
     mappedProduct.id === DRIED_BSFL_PRODUCT_ID && sampleProduct?.variants?.[0]
       ? `<a class="btn btn-outline" href="/products/free-bsfl-sample">Try the $5 sample</a>`
@@ -606,7 +606,11 @@ ${serializeJsonLd(jsonLdGraph)
             <p>${escapeHtml(mappedProduct.description)}</p>
             <p class="buy-card__shipping">${shippingSummary}</p>
             <div class="cta__buttons">
-              <a class="btn btn-primary buy-card__button" href="${escapeHtml(primaryUrl)}" ${primaryVariant ? buyLinkAttrs(mappedProduct, primaryVariant) : ''}>${escapeHtml(primaryLabel)}</a>
+              ${
+                primaryVariant
+                  ? `<a class="btn btn-primary buy-card__button" href="${escapeHtml(primaryUrl)}" ${buyLinkAttrs(mappedProduct, primaryVariant)}>${escapeHtml(primaryLabel)}</a>`
+                  : '<span class="btn btn-outline" aria-disabled="true">Out of stock</span>'
+              }
               <a class="btn btn-outline" href="#variant-options-heading">See all options</a>
               ${sampleCta}
             </div>
@@ -640,7 +644,11 @@ ${mappedProduct.id === DRIED_BSFL_PRODUCT_ID ? DRIED_BSFL_REVIEWS : ''}
 
 ${PRODUCT_FOOTER}
 
-    <a class="mobile-shop-cta" href="${escapeHtml(primaryUrl)}" ${primaryVariant ? buyLinkAttrs(mappedProduct, primaryVariant) : ''} aria-label="${escapeHtml(primaryLabel)}">${escapeHtml(primaryLabel)}</a>
+    ${
+      primaryVariant
+        ? `<a class="mobile-shop-cta" href="${escapeHtml(primaryUrl)}" ${buyLinkAttrs(mappedProduct, primaryVariant)} aria-label="${escapeHtml(primaryLabel)}">${escapeHtml(primaryLabel)}</a>`
+        : '<span class="mobile-shop-cta" aria-disabled="true">Out of stock</span>'
+    }
     <a href="#top" class="scroll-top" aria-label="Back to top">↑</a>
     <script src="/assets/js/main.js" defer></script>
   </body>
