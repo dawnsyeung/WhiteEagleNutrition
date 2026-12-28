@@ -50,13 +50,22 @@ test('product detail pages capture one product_viewed event',()=>{
   assert.equal(JSON.stringify(views).includes('@'),false);
 });
 
-test('custom pixel avoids personal data and records order value',()=>{
+test('custom pixel matches the installed Shopify pixel and avoids personal data',()=>{
   const pixel=fs.readFileSync('shopify/posthog-custom-pixel.js','utf8');
-  assert.ok(pixel.includes("analytics.subscribe('checkout_started'"));
-  assert.ok(pixel.includes("analytics.subscribe('checkout_completed'"));
-  assert.ok(pixel.includes("capture('purchase'"));
-  assert.ok(pixel.includes('checkout.totalPrice'));
+  const setup=fs.readFileSync('shopify/POSTHOG_PIXEL_SETUP.md','utf8');
+  assert.ok(pixel.includes("analytics.subscribe(\"product_viewed\"") || pixel.includes("analytics.subscribe('product_viewed'"));
+  assert.ok(pixel.includes('checkout_started'));
+  assert.ok(pixel.includes('checkout_completed'));
+  assert.ok(pixel.includes('posthog.capture("checkout_completed"') || pixel.includes("posthog.capture('checkout_completed'"));
+  assert.equal(pixel.includes("capture('purchase'"),false);
   assert.equal(pixel.includes('checkout.email'),false);
   assert.equal(pixel.includes('shippingAddress'),false);
   assert.equal(pixel.includes('billingAddress'),false);
+  assert.ok(pixel.includes('ph_distinct_id'));
+  assert.ok(pixel.includes('ph_session_id'));
+  assert.ok(pixel.includes('utm_source'));
+  assert.ok(pixel.includes('gclid'));
+  assert.ok(setup.includes('190152844'));
+  assert.ok(setup.includes('Do **not** add another custom pixel'));
+  assert.ok(setup.includes('Shopify pixel needs updating'));
 });

@@ -1,5 +1,6 @@
 const DRIED_BSFL_PRODUCT_ID = 'gid://shopify/Product/8975496478860';
 const SAMPLE_PRODUCT_ID = 'gid://shopify/Product/9462552461452';
+const FRASS_PRODUCT_ID = 'gid://shopify/Product/9398922805388';
 const FREE_PARCEL_VARIANT_IDS = new Set([
   '46258125406348',
   '46258125439116',
@@ -21,6 +22,49 @@ const POSTHOG_SNIPPET = `    <script>
         person_profiles: 'identified_only'
       });
     </script>`;
+
+// Match the rest of the marketing site: browser PageView plus the shared event ID
+// used by /api/meta-capi. Do not send ViewContent, AddToCart, InitiateCheckout, or
+// Purchase here; Shopify's Facebook & Instagram channel already records those on
+// the Shopify storefront and checkout.
+const META_PIXEL_SNIPPET = `    <!-- Meta Pixel Code -->
+    <script>
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)}(window, document,'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '1022347530218534');
+      window.__wenMetaEventIds = window.__wenMetaEventIds || {};
+      window.__wenMetaEventIds.PageView =
+        window.__wenMetaEventIds.PageView || (Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
+      fbq('track', 'PageView', {}, { eventID: window.__wenMetaEventIds.PageView });
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+      src="https://www.facebook.com/tr?id=1022347530218534&ev=PageView&noscript=1"
+    /></noscript>
+    <!-- End Meta Pixel Code -->`;
+
+const NELLIES_GARDEN_LOGO_HTML = `            <a class="nellies-logo-panel" href="https://nelliesgarden.com" target="_blank" rel="noopener">
+              <picture>
+                <source type="image/webp" srcset="/assets/images/nellies-garden-logo-600.webp 600w, /assets/images/nellies-garden-logo-1200.webp 1200w" sizes="(max-width: 720px) 86vw, 420px" />
+                <img src="/assets/images/nellies-garden-logo-600.png" srcset="/assets/images/nellies-garden-logo-600.png 600w, /assets/images/nellies-garden-logo-1200.png 1200w" sizes="(max-width: 720px) 86vw, 420px" alt="Nellie's Garden logo" width="600" height="147" />
+              </picture>
+            </a>`;
+
+const sanitizeMetaDescription = (value, maxLength = 158) => {
+  const text = String(value || '').replace(/\s+/g, ' ').trim();
+  if (!text) return '';
+  if (text.length <= maxLength) return text;
+  const budget = Math.max(1, maxLength - 3);
+  const sliced = text.slice(0, budget);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const clipped = (lastSpace > 0 ? sliced.slice(0, lastSpace) : sliced).replace(/[.,;:!?-]+$/, '').trim();
+  return `${clipped}...`;
+};
 
 const numericId = (gid) => String(gid || '').split('/').pop();
 
@@ -80,7 +124,11 @@ const buyButtonLabel = (product, variant) => {
 export {
   DRIED_BSFL_PRODUCT_ID,
   SAMPLE_PRODUCT_ID,
+  FRASS_PRODUCT_ID,
   POSTHOG_SNIPPET,
+  META_PIXEL_SNIPPET,
+  NELLIES_GARDEN_LOGO_HTML,
+  sanitizeMetaDescription,
   numericId,
   formatMoney,
   variantLabel,

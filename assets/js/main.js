@@ -1285,16 +1285,18 @@
     if (denied()) return;
     var current;
     try { current = new URL(location.href); } catch (_) { return; }
-    var stored = readStored(storeKey);
-    var changed = false;
+    var incoming = {};
+    var hasIncoming = false;
     keys.forEach(function (name) {
       var value = current.searchParams.get(name);
       if (value) {
-        stored[name] = value;
-        changed = true;
+        incoming[name] = value;
+        hasIncoming = true;
       }
     });
-    if (changed) writeStored(storeKey, stored);
+    // A new campaign or click replaces the previous set so missing fields
+    // from an earlier visit are not mixed into the later attribution.
+    if (hasIncoming) writeStored(storeKey, incoming);
   }
   function posthogId(method) {
     var client = window.posthog;

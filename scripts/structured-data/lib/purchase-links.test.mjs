@@ -36,6 +36,24 @@ test('product detail pages preserve reviews and social links across builds', () 
   }
   assert.ok(read('index.html').includes('https://earlylight.bio'));
 });
+test('frass product page keeps the Nellie\'s Garden logo', () => {
+  const html = read('products/frass-soil-amendment-2lb-bag.html');
+  assert.ok(html.includes('nellies-logo-panel'));
+  assert.ok(html.includes('nellies-garden-logo-600.png'));
+  assert.ok(html.includes('alt="Nellie\'s Garden logo"'));
+});
+test('sample product descriptions are complete sentences', () => {
+  const html = read('products/free-bsfl-sample.html');
+  assert.equal(html.includes('Please l...'), false);
+  assert.ok(html.includes('Please limit to one sample total per customer, dried larvae or frass.'));
+  const descriptions = [...html.matchAll(/<(?:meta name="description"|meta property="og:description"|meta name="twitter:description") content="([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(descriptions.length, 3);
+  for (const description of descriptions) {
+    assert.equal(description.endsWith('...'), false);
+    assert.ok(description.includes('Please limit to one sample total per customer'));
+  }
+  assert.ok(html.includes('"description": "Try a 1 lb bag of whole dried black soldier fly larvae as a treat for backyard chickens. $5 with standard shipping included in the contiguous U.S. Please limit to one sample total per customer, dried larvae or frass."'));
+});
 test('top-level pages never present the retired demo checkout', () => {
   for (const file of fs.readdirSync('.').filter((file) => file.endsWith('.html'))) {
     assert.ok(!read(file).includes('data-cart-panel'), file);
