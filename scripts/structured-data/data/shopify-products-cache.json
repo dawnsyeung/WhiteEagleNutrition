@@ -1,9 +1,9 @@
 [
   {
     "id": "gid://shopify/Product/8975496478860",
-    "title": "Whole Dried Black Soldier Fly Larvae (BSFL)",
+    "title": "Whole Dried Black Soldier Fly Larvae for Backyard Chickens",
     "handle": "2lb-bag-of-whole-dried-black-soldier-fly-larvae-bsfl",
-    "description": "Premium Protein. Naturally Sustainable. Irresistibly Nutritious. Give your animals a clean, high-value protein they instinctively crave. Our Whole Dried Black Soldier Fly Larvae (BSFL) are gently processed to preserve nutrients, flavor, and crunch—making them a powerful, sustainable addition to everyday feeding routines. Raised in Canada, our BSFL are rich in protein and beneficial fats. BSFL support strong growth, energy, and feed efficiency across a wide range of animals—all with a fraction of the environmental footprint of traditional feeds. Why BSFL? High-Protein, Whole-Food Nutrition – Naturally dense in protein and fats without fillers or additives. Excellent source of calcium, lauric acid, omegas Highly Palatable – Animals love the taste and texture Sustainable by Design – Requires far less land, water, and feed than conventional protein sources Clean & Simple – 100% whole dried larvae, nothing else Ideal For Poultry (chickens, ducks, turkeys) Wild birds and backyard feeders Reptiles and amphibians Fish and aquaculture species Other insect-eating animals Use as a supplement, topper, or enrichment feed alongside a complete and balanced diet. Product Details Form: Whole, dried larvae Ingredients: 100% Black Soldier Fly Larvae Processing: Carefully dried to maintain nutritional integrity Use: Animal feed ingredient – not for human consumption Produced in USA or Canada",
+    "description": "Premium Protein. Naturally Sustainable. Irresistibly Nutritious. Give your backyard chickens a single-ingredient treat made from whole dried larvae. Our Whole Dried Black Soldier Fly Larvae (BSFL) are gently processed to preserve nutrients, flavor, and crunch—making them a powerful, sustainable addition to everyday feeding routines. Our BSFL are rich in protein and beneficial fats. BSFL support strong growth, energy, and feed efficiency across a wide range of animals—all with a fraction of the environmental footprint of traditional feeds. Why BSFL? High-Protein, Whole-Food Nutrition – Naturally dense in protein and fats without fillers or additives. Excellent source of calcium, lauric acid, omegas Highly Palatable – Animals love the taste and texture Sustainable by Design – Requires far less land, water, and feed than conventional protein sources Clean & Simple – 100% whole dried larvae, nothing else Ideal For Poultry (chickens, ducks, turkeys) Wild birds and backyard feeders Reptiles and amphibians Fish and aquaculture species Other insect-eating animals Use as a supplement, topper, or enrichment feed alongside a complete and balanced diet. Product Details Form: Whole, dried larvae Ingredients: 100% Black Soldier Fly Larvae Processing: Carefully dried to maintain nutritional integrity Use: Animal feed ingredient – not for human consumption Raised in North America",
     "vendor": "White Eagle Nutrition",
     "featuredImage": {
       "url": "https://cdn.shopify.com/s/files/1/0754/5923/1884/files/BSFL_label.jpg?v=1778971249",
@@ -37,7 +37,7 @@
           "sku": null,
           "availableForSale": true,
           "price": {
-            "amount": "15.99",
+            "amount": "19.19",
             "currencyCode": "USD"
           }
         },
@@ -47,7 +47,7 @@
           "sku": null,
           "availableForSale": true,
           "price": {
-            "amount": "24.99",
+            "amount": "29.99",
             "currencyCode": "USD"
           }
         },
@@ -57,7 +57,7 @@
           "sku": null,
           "availableForSale": true,
           "price": {
-            "amount": "39.99",
+            "amount": "47.99",
             "currencyCode": "USD"
           }
         },
@@ -67,7 +67,7 @@
           "sku": null,
           "availableForSale": true,
           "price": {
-            "amount": "94.99",
+            "amount": "113.99",
             "currencyCode": "USD"
           }
         },
@@ -114,7 +114,7 @@
           "sku": null,
           "availableForSale": true,
           "price": {
-            "amount": "19.8",
+            "amount": "23.76",
             "currencyCode": "USD"
           }
         }
@@ -155,7 +155,7 @@
           "sku": null,
           "availableForSale": true,
           "price": {
-            "amount": "18.0",
+            "amount": "21.6",
             "currencyCode": "USD"
           }
         }
@@ -164,9 +164,9 @@
   },
   {
     "id": "gid://shopify/Product/9462552461452",
-    "title": "Free BSFL Sample",
+    "title": "Dried Black Soldier Fly Larvae Sample for Backyard Chickens, 1 lb",
     "handle": "free-bsfl-sample",
-    "description": "1 LB Complimentary Container to Test with Your Flock. Whole dried black soldier fly larvae.",
+    "description": "Try a 1 lb bag of whole dried black soldier fly larvae as a treat for backyard chickens.$5 with standard shipping included in the contiguous U.S. Please limit to one sample total per customer, dried larvae or frass.",
     "vendor": "White Eagle Nutrition",
     "featuredImage": {
       "url": "https://cdn.shopify.com/s/files/1/0754/5923/1884/files/IMG-7224.png?v=1780545485",
@@ -188,7 +188,7 @@
           "sku": null,
           "availableForSale": true,
           "price": {
-            "amount": "0.01",
+            "amount": "5.0",
             "currencyCode": "USD"
           }
         }

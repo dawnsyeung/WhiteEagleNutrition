@@ -14,13 +14,24 @@ import {
   variantOfferUrl,
   withFragment,
 } from './lib/schema.mjs';
+import {
+  DRIED_BSFL_PRODUCT_ID,
+  POSTHOG_SNIPPET,
+  SAMPLE_PRODUCT_ID,
+  buyButtonLabel,
+  featuredDriedBags,
+  formatMoney,
+  pricePerPound,
+  shippingNoteForVariant,
+  sortVariantsForSale,
+  variantLabel,
+} from './lib/commerce.mjs';
 
-const DRIED_BSFL_PRODUCT_ID = 'gid://shopify/Product/8975496478860';
 const DRIED_BSFL_DESCRIPTION =
   '100% whole dried black soldier fly larvae (BSFL), with no added ingredients. Offer as a treat or feed topper alongside a complete diet for poultry and other insect-eating animals. For animal feeding only.';
 const DRIED_BSFL_META_DESCRIPTION =
   'Shop whole dried black soldier fly larvae (BSFL) for poultry and other insect-eating animals. Compare bag and bulk options and check shipping.';
-const DRIED_BSFL_SHIPPING = `          <p><strong>Shipping:</strong> See shipping options and charges in Shopify checkout before you pay. <a href="/shipping">Read our shipping policy</a>. For a 750 lb tote, <a href="/contact">contact us</a> to confirm delivery options before ordering.</p>`;
+const SHIPPING_POLICY_LINK = `<a href="/shipping">Read shipping details</a>`;
 
 const ROOT = process.cwd();
 const PRODUCT_FOOTER = await fs.readFile(path.join(ROOT, 'scripts/structured-data/templates/product-footer.html'), 'utf8');
@@ -408,23 +419,96 @@ const buildProductDetailGraph = ({ organization, mappedProduct }) => ({
   ],
 });
 
-const renderProductDetailHtml = ({ mappedProduct, jsonLdGraph }) => {
+const buyLinkAttrs = (product, variant) =>
+  [
+    `data-wen-product="${escapeHtml(product.title)}"`,
+    `data-wen-variant="${escapeHtml(variantLabel(product, variant))}"`,
+    `data-wen-price="${escapeHtml(Number(variant.price.amount).toFixed(2))}"`,
+    `data-wen-currency="${escapeHtml(variant.price.currencyCode)}"`,
+  ].join(' ');
+
+const renderBuyCard = (product, variant, { featured = false } = {}) => {
+  const isInStock = variant.availableForSale;
+  const variantUrl = variantOfferUrl(product.purchaseBaseUrl || product.detailUrl, variant.id);
+  const perPound = pricePerPound(variant);
+  const label = variantLabel(product, variant);
+  return `
+            <article class="buy-card${featured ? ' buy-card--featured' : ''}">
+              ${featured ? '<p class="buy-card__eyebrow">Larger bag</p>' : ''}
+              <h3>${escapeHtml(label)}</h3>
+              <p class="buy-card__price"><strong>${escapeHtml(formatMoney(variant.price.amount))}</strong> ${escapeHtml(variant.price.currencyCode)}</p>
+              ${perPound ? `<p class="buy-card__unit">${escapeHtml(formatMoney(perPound))} per lb</p>` : ''}
+              <p><strong>Availability:</strong> ${escapeHtml(isInStock ? 'In stock' : 'Out of stock')}</p>
+              <p class="buy-card__shipping">${escapeHtml(shippingNoteForVariant(variant))} ${SHIPPING_POLICY_LINK}.</p>
+              ${
+                isInStock
+                  ? `<a class="btn btn-primary buy-card__button" href="${escapeHtml(variantUrl)}" ${buyLinkAttrs(product, variant)}>${escapeHtml(buyButtonLabel(product, variant))}</a>`
+                  : '<span class="btn btn-outline" aria-disabled="true">Out of stock</span>'
+              }
+            </article>`;
+};
+
+const renderHomepageBagsHtml = (driedProduct, sampleProduct) => {
+  if (!driedProduct) return '';
+  const bags = featuredDriedBags(driedProduct.variants);
+  const cards = bags
+    .map((variant) =>
+      renderBuyCard(driedProduct, variant, {
+        featured: /^(10|25) LB/i.test(variant.title || ''),
+      })
+    )
+    .join('\n');
+  const sampleVariant = sampleProduct?.variants?.[0];
+  const sampleCard =
+    sampleProduct && sampleVariant
+      ? renderBuyCard(sampleProduct, sampleVariant)
+      : '';
+  return `
+        <div class="container">
+          <p class="eyebrow">Shop dried BSFL</p>
+          <h2 id="home-buy-heading">Buy dried black soldier fly larvae</h2>
+          <p class="section-intro">Choose a bag size and check out securely on Shopify. Larger 10 lb and 25 lb bags are listed first.</p>
+          <div class="buy-grid">
+${cards}
+${sampleCard}
+          </div>
+        </div>`;
+};
+
+const renderDirectPurchaseHtml = (product) => {
+  const cards = sortVariantsForSale(product, product.variants)
+    .map((variant) =>
+      renderBuyCard(product, variant, {
+        featured: product.id === DRIED_BSFL_PRODUCT_ID && /^(10|25) LB/i.test(variant.title || ''),
+      })
+    )
+    .join('\n');
+  return `<div class="buy-grid">${cards}\n</div>`;
+};
+
+const renderProductDetailHtml = ({ mappedProduct, jsonLdGraph, sampleProduct }) => {
   const firstImage = mappedProduct.images[0] || canonicalUrl('/assets/images/products/basket.png');
   const metaDescription = mappedProduct.metaDescription ?? sanitizeMetaDescription(mappedProduct.description);
-  const variantCards = mappedProduct.variants
-    .map((variant) => {
-      const isInStock = variant.availableForSale;
-      const variantUrl = variantOfferUrl(mappedProduct.purchaseBaseUrl, variant.id);
-      return `
-            <article>
-              <h3>${escapeHtml(variant.title === 'Default Title' ? 'Standard option' : variant.title)}</h3>
-              <p><strong>Price:</strong> $${Number(variant.price.amount).toFixed(2)} ${escapeHtml(variant.price.currencyCode)}</p>
-              <p><strong>Availability:</strong> ${escapeHtml(isInStock ? 'In stock' : 'Out of stock')}</p>
-              <p><strong>Condition:</strong> New</p>
-              ${isInStock ? `<a class="btn btn-primary" href="${escapeHtml(variantUrl)}">Buy this option on Shopify</a>` : '<span class="btn btn-outline" aria-disabled="true">Out of stock</span>'}
-            </article>`;
-    })
+  const orderedVariants = sortVariantsForSale(mappedProduct, mappedProduct.variants);
+  const variantCards = orderedVariants
+    .map((variant) =>
+      renderBuyCard(mappedProduct, variant, {
+        featured: mappedProduct.id === DRIED_BSFL_PRODUCT_ID && /^(10|25) LB/i.test(variant.title || ''),
+      })
+    )
     .join('\n');
+  const primaryVariant = orderedVariants.find((variant) => variant.availableForSale) || orderedVariants[0];
+  const primaryUrl = primaryVariant ? variantOfferUrl(mappedProduct.purchaseBaseUrl, primaryVariant.id) : '#variant-options-heading';
+  const primaryLabel = primaryVariant ? buyButtonLabel(mappedProduct, primaryVariant) : 'Choose an option';
+  const sampleCta =
+    mappedProduct.id === DRIED_BSFL_PRODUCT_ID && sampleProduct?.variants?.[0]
+      ? `<a class="btn btn-outline" href="/products/free-bsfl-sample">Try the $5 sample</a>`
+      : mappedProduct.id === SAMPLE_PRODUCT_ID
+        ? `<a class="btn btn-outline" href="/products/2lb-bag-of-whole-dried-black-soldier-fly-larvae-bsfl">See 10 lb and 25 lb bags</a>`
+        : `<a class="btn btn-outline" href="/products">Back to all products</a>`;
+  const shippingSummary = primaryVariant
+    ? `${escapeHtml(shippingNoteForVariant(primaryVariant))} ${SHIPPING_POLICY_LINK}.`
+    : `${SHIPPING_POLICY_LINK}.`;
 
   const imageCards = mappedProduct.images
     .map(
@@ -475,6 +559,7 @@ const renderProductDetailHtml = ({ mappedProduct, jsonLdGraph }) => {
         }
       });
     </script>
+${POSTHOG_SNIPPET}
     <script type="application/ld+json">
 ${serializeJsonLd(jsonLdGraph)
   .split('\n')
@@ -519,9 +604,11 @@ ${serializeJsonLd(jsonLdGraph)
             <p class="eyebrow">White Eagle Nutrition product detail</p>
             <h1>${escapeHtml(mappedProduct.title)}</h1>
             <p>${escapeHtml(mappedProduct.description)}</p>
+            <p class="buy-card__shipping">${shippingSummary}</p>
             <div class="cta__buttons">
-              <a class="btn btn-primary" href="#variant-options-heading">Choose an option</a>
-              <a class="btn btn-outline" href="/products">Back to all products</a>
+              <a class="btn btn-primary buy-card__button" href="${escapeHtml(primaryUrl)}" ${primaryVariant ? buyLinkAttrs(mappedProduct, primaryVariant) : ''}>${escapeHtml(primaryLabel)}</a>
+              <a class="btn btn-outline" href="#variant-options-heading">See all options</a>
+              ${sampleCta}
             </div>
           </div>
           <div class="page-hero__visual" role="presentation">
@@ -532,8 +619,9 @@ ${serializeJsonLd(jsonLdGraph)
 
       <section class="values" aria-labelledby="variant-options-heading">
         <div class="container">
-          <h2 id="variant-options-heading">Available options and pricing</h2>${mappedProduct.id === DRIED_BSFL_PRODUCT_ID ? `\n${DRIED_BSFL_SHIPPING}` : ''}
-          <div class="values__grid">
+          <h2 id="variant-options-heading">Available options and pricing</h2>
+          <p class="buy-card__shipping">${shippingSummary}${mappedProduct.id === DRIED_BSFL_PRODUCT_ID ? ' For a 750 lb tote, <a href="/contact">contact us</a> to confirm delivery options before ordering.' : ''}</p>
+          <div class="buy-grid">
 ${variantCards}
           </div>
         </div>
@@ -552,6 +640,7 @@ ${mappedProduct.id === DRIED_BSFL_PRODUCT_ID ? DRIED_BSFL_REVIEWS : ''}
 
 ${PRODUCT_FOOTER}
 
+    <a class="mobile-shop-cta" href="${escapeHtml(primaryUrl)}" ${primaryVariant ? buyLinkAttrs(mappedProduct, primaryVariant) : ''} aria-label="${escapeHtml(primaryLabel)}">${escapeHtml(primaryLabel)}</a>
     <a href="#top" class="scroll-top" aria-label="Back to top">↑</a>
     <script src="/assets/js/main.js" defer></script>
   </body>
@@ -602,7 +691,10 @@ const run = async () => {
       const isDriedBsfl = storefrontProduct.id === DRIED_BSFL_PRODUCT_ID;
       const product = isDriedBsfl
         ? { ...storefrontProduct, description: DRIED_BSFL_DESCRIPTION }
-        : storefrontProduct;
+        : {
+            ...storefrontProduct,
+            description: String(storefrontProduct.description || '').replace(/([.!?])(\$)/g, '$1 $2'),
+          };
       const detailPath = `/products/${product.handle}`;
       const detailUrl = canonicalUrl(detailPath);
       const purchaseBaseUrl = `${canonicalUrl('/products')}#${mapping.anchor}`;
@@ -661,20 +753,25 @@ const run = async () => {
   );
   // Real links remain usable if the embedded Buy Button SDK is blocked or fails.
   for (const product of mappedProducts) {
-    const links = product.variants.map((variant) => {
-      const label = variant.title === 'Default Title' ? product.title : variant.title;
-      return variant.availableForSale
-        ? `<li><a href="${escapeHtml(variantOfferUrl(product.purchaseBaseUrl, variant.id))}">${escapeHtml(label)} — $${Number(variant.price.amount).toFixed(2)} ${escapeHtml(variant.price.currencyCode)}</a></li>`
-        : `<li>${escapeHtml(label)} — Out of stock</li>`;
-    }).join('\n');
     const start = `<!-- SHOPIFY-DIRECT:${product.anchor} -->`;
     const end = `<!-- /SHOPIFY-DIRECT:${product.anchor} -->`;
     const startIndex = updatedProductsHtml.indexOf(start);
     const endIndex = updatedProductsHtml.indexOf(end, startIndex);
     if (startIndex < 0 || endIndex < 0) throw new Error(`Missing direct purchase slot: ${product.anchor}`);
-    const block = `${start}\n<p>Buy one option directly with secure Shopify checkout:</p>\n<ul>${links}</ul>\n${end}`;
+    const block = `${start}\n${renderDirectPurchaseHtml(product)}\n${end}`;
     updatedProductsHtml = updatedProductsHtml.slice(0, startIndex) + block + updatedProductsHtml.slice(endIndex + end.length);
   }
+  const driedProduct = mappedProducts.find((product) => product.id === DRIED_BSFL_PRODUCT_ID);
+  const sampleProduct = mappedProducts.find((product) => product.id === SAMPLE_PRODUCT_ID);
+  const homeStart = '<!-- HOME-DRIED-BAGS -->';
+  const homeEnd = '<!-- /HOME-DRIED-BAGS -->';
+  const homeStartIndex = updatedIndexHtml.indexOf(homeStart);
+  const homeEndIndex = updatedIndexHtml.indexOf(homeEnd, homeStartIndex);
+  if (homeStartIndex < 0 || homeEndIndex < 0) throw new Error('Missing homepage dried-bag purchase slot');
+  const updatedIndexWithBags =
+    updatedIndexHtml.slice(0, homeStartIndex) +
+    `${homeStart}\n${renderHomepageBagsHtml(driedProduct, sampleProduct)}\n${homeEnd}` +
+    updatedIndexHtml.slice(homeEndIndex + homeEnd.length);
   const updatedAboutHtml = replaceFirstJsonLdScript(aboutHtml, buildAboutGraph({ organization }));
   const updatedContactHtml = replaceFirstJsonLdScript(contactHtml, buildContactGraph({ organization }));
   const updatedNelliesGardenHtml = fixNelliesGardenTwitterDescription(nelliesGardenHtml);
@@ -685,6 +782,7 @@ const run = async () => {
       const detailHtml = renderProductDetailHtml({
         mappedProduct,
         jsonLdGraph: buildProductDetailGraph({ organization, mappedProduct }),
+        sampleProduct: mappedProducts.find((product) => product.id === SAMPLE_PRODUCT_ID),
       });
       return writeFile(path.join(PRODUCT_DETAILS_DIR_PATH, `${mappedProduct.handle}.html`), detailHtml);
     })
@@ -700,7 +798,7 @@ const run = async () => {
   ]);
 
   await Promise.all([
-    writeFile(INDEX_HTML_PATH, updatedIndexHtml),
+    writeFile(INDEX_HTML_PATH, updatedIndexWithBags),
     writeFile(PRODUCTS_HTML_PATH, updatedProductsHtml),
     writeFile(ABOUT_HTML_PATH, updatedAboutHtml),
     writeFile(CONTACT_HTML_PATH, updatedContactHtml),
