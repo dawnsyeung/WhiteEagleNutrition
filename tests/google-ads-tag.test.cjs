@@ -47,6 +47,21 @@ test('generated product pages load the existing PostHog project',()=>{
   assert.ok(commerce.includes('phc_mWecd5gQP9g3xt2yI4VbfuDQg9rCcTNhBZnNPmr09x6'));
 });
 
+test('generated product pages load the existing Meta Pixel PageView',()=>{
+  const files=fs.readdirSync('products').filter((file)=>file.endsWith('.html'));
+  assert.ok(files.length>0);
+  for (const file of files) {
+    const html=fs.readFileSync(`products/${file}`,'utf8');
+    assert.ok(html.includes("fbq('init', '1022347530218534')"), `${file} is missing the Meta Pixel`);
+    assert.ok(html.includes("fbq('track', 'PageView'"), `${file} is missing Meta PageView`);
+    assert.equal(html.includes("fbq('track', 'ViewContent'"), false, `${file} should not duplicate Shopify ViewContent`);
+    assert.equal(html.includes("fbq('track', 'Purchase'"), false, `${file} should not duplicate Shopify Purchase`);
+    assert.equal(html.includes("fbq('track', 'AddToCart'"), false, `${file} should not duplicate Shopify AddToCart`);
+  }
+  const generator=fs.readFileSync('scripts/structured-data/generate.mjs','utf8');
+  assert.ok(generator.includes('META_PIXEL_SNIPPET'));
+});
+
 test('sold-out products do not render an active primary buy button',()=>{
   const generator=fs.readFileSync('scripts/structured-data/generate.mjs','utf8');
   assert.ok(generator.includes('orderedVariants.find((variant) => variant.availableForSale)'));

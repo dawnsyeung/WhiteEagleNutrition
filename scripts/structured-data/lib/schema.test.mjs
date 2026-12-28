@@ -12,6 +12,7 @@ import {
   serializeJsonLd,
   variantOfferUrl,
 } from './schema.mjs';
+import { sanitizeMetaDescription } from './commerce.mjs';
 
 test('homepage organization schema includes stable id and core properties', () => {
   const organization = buildOrganization({
@@ -192,4 +193,16 @@ test('invalid variant IDs cannot create purchase links', () => {
 test('750 lb tote uses the retained higher-price variant', () => {
   assert.equal(variantOfferUrl('', 'gid://shopify/ProductVariant/49700309139596'),
     'https://whiteeaglenutrition.myshopify.com/cart/49700309139596:1');
+});
+
+test('meta descriptions truncate on a word boundary', () => {
+  const truncated = sanitizeMetaDescription(
+    'Revitalize your garden with this all-natural soil amendment designed to enhance soil health and plant vitality. Formulated from organic ingredients, this bio-stimulant works to improve nutrient availability.'
+  );
+  assert.equal(truncated.endsWith('...'), true);
+  assert.equal(/\w\.\.\.$/.test(truncated) && !truncated.includes(' ...'), true);
+  assert.equal(truncated.includes('this b...'), false);
+  assert.match(truncated, /[A-Za-z]\.\.\.$/);
+  const lastWord = truncated.slice(0, -3).split(' ').pop();
+  assert.ok(lastWord.length > 1);
 });

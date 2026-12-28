@@ -1,28 +1,25 @@
-# PostHog checkout and purchase tracking
+# PostHog checkout tracking
 
-Product views and Shopify buy-button clicks are tracked on whiteeaglenutrition.com after this change is deployed. Checkout starts and purchases happen on Shopify (`whiteeaglenutrition.myshopify.com` / checkout), so they need a Shopify custom pixel.
+A PostHog custom pixel is already installed and connected in Shopify as pixel **190152844**. It records Shopify `product_viewed`, `product_added_to_cart`, `checkout_started`, and `checkout_completed` events. Purchases stay named `checkout_completed`.
 
-The pixel code is in `shopify/posthog-custom-pixel.js`. It sends:
+Do **not** add another custom pixel. A second pixel would duplicate checkout events.
 
-- `checkout_started` with cart value
-- `purchase` with the actual order total
+The website already sends PostHog visitor and session IDs to Shopify as cart attributes `ph_distinct_id` and `ph_session_id`. The currently installed pixel does not read those attributes, so website visits and Shopify checkout events are not linked yet.
 
-It does **not** send customer name, email, phone, or address. Duplicate checkout or purchase events for the same checkout token are ignored in the pixel.
+## Shopify pixel needs updating
 
-## Remaining Shopify admin steps
+Yes. Update the existing pixel if you want checkout events tied to the website visit. This repository does not change Shopify settings.
 
 1. Open [Customer events](https://admin.shopify.com/store/ismtus-61/settings/customer_events).
-2. Click **Add custom pixel**.
-3. Name it `PostHog checkout`.
-4. Paste the contents of `shopify/posthog-custom-pixel.js`.
-5. Keep analytics permission enabled. This pixel is for analytics, not ads.
-6. Save and connect the pixel.
-7. Place a test checkout and confirm `checkout_started` and `purchase` arrive in PostHog project 265151.
+2. Open the existing PostHog custom pixel (`190152844`). Do not click **Add custom pixel**.
+3. Replace the pixel code with the contents of `shopify/posthog-custom-pixel.js`.
+4. Save. Keep the pixel connected, with analytics permission enabled.
 
-Until those steps are done, PostHog will not receive checkout or purchase events.
+The updated pixel still sends no customer name, email, phone, or address. It only reads the anonymous PostHog IDs already stored as cart attributes, then uses those IDs when capturing Shopify events.
 
-## Abandoned checkout follow-up
+Until that existing pixel is updated, Shopify continues to record `checkout_completed` with the current pixel, and website-to-checkout linking stays incomplete.
 
-Shopify already sends abandoned checkout recovery emails for this store. In the current Admin snapshot, 46 abandoned checkouts had a recovery email sent, and 6 open unrecovered checkouts had no recovery email sent. Review those remaining checkouts in [Abandoned checkouts](https://admin.shopify.com/store/ismtus-61/orders/checkouts) and confirm the automated recovery email is enabled in checkout settings.
+## What this repo does not do
 
-Do not add customer emails or other personal data to PostHog as part of that follow-up.
+- It does not install, connect, or replace the Shopify pixel.
+- It does not change prices, products, or other Shopify settings.

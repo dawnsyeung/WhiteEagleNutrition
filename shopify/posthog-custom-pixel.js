@@ -1,140 +1,227 @@
-// Shopify custom pixel: send checkout and purchase events to PostHog.
-// Paste this entire file into Shopify Admin → Settings → Customer events → Add custom pixel.
-// Do not send email, phone, name, or address fields.
+// PostHog custom pixel already installed in Shopify as pixel 190152844.
+// Update that existing pixel. Do not add a second PostHog custom pixel.
+// No customer personal data is sent (no email, name, phone, or address).
+// Session recording is disabled because the pixel runs in a sandbox.
+// Website visits are linked through cart attributes ph_distinct_id and ph_session_id.
 
-const POSTHOG_KEY = 'phc_mWecd5gQP9g3xt2yI4VbfuDQg9rCcTNhBZnNPmr09x6';
-const POSTHOG_HOST = 'https://us.i.posthog.com';
-const seen = {};
+!(function (t, e) {
+  var o, n, p, r;
+  e.__SV ||
+    ((window.posthog = e),
+    (e._i = []),
+    (e.init = function (i, s, a) {
+      function g(t, e) {
+        var o = e.split(".");
+        2 == o.length && ((t = t[o[0]]), (e = o[1])),
+          (t[e] = function () {
+            t.push([e].concat(Array.prototype.slice.call(arguments, 0)));
+          });
+      }
+      ((p = t.createElement("script")).type = "text/javascript"),
+        (p.crossOrigin = "anonymous"),
+        (p.async = !0),
+        (p.src = s.api_host + "/static/array.js"),
+        (r = t.getElementsByTagName("script")[0]),
+        r.parentNode.insertBefore(p, r);
+      var u = e;
+      void 0 !== a ? (u = e[a] = []) : (a = "posthog"),
+        u.people = u.people || [],
+        Object.defineProperty(u, "toString", {
+          configurable: !0,
+          enumerable: !0,
+          writable: !0,
+          value: function () {
+            var t = "posthog";
+            return "posthog" !== a && (t += "." + a), t;
+          },
+        }),
+        Object.defineProperty(u.people, "toString", {
+          configurable: !0,
+          enumerable: !0,
+          writable: !0,
+          value: function () {
+            return u.toString() + ".people (stub)";
+          },
+        }),
+        (o =
+          "capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagResult reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys getNextSurveyStep onSessionId".split(" ")),
+        (n = 0);
+      for (; n < o.length; n++) {
+        g(u, o[n]);
+      }
+      e._i.push([i, s, a]);
+      e.__SV = 1;
+    }));
+})(document, window.posthog || []);
 
-function moneyAmount(value) {
-  if (value == null) return null;
-  if (typeof value === 'number') return value;
-  if (typeof value === 'string' && value !== '') return Number(value);
-  if (typeof value.amount === 'number') return value.amount;
-  if (typeof value.amount === 'string' && value.amount !== '') return Number(value.amount);
-  return null;
+posthog.init("phc_mWecd5gQP9g3xt2yI4VbfuDQg9rCcTNhBZnNPmr09x6", {
+  api_host: "https://us.i.posthog.com",
+  defaults: "2026-08-30",
+  disable_session_recording: true,
+  autocapture: false,
+  capture_pageview: false,
+});
+
+function money(m) {
+  return m && m.amount != null ? Number(m.amount) : null;
 }
 
-function checkoutAttributes(checkout) {
-  const raw = checkout && checkout.attributes;
-  const map = {};
-  if (Array.isArray(raw)) {
-    raw.forEach((entry) => {
-      if (entry && entry.key) map[entry.key] = entry.value;
-    });
-  } else if (raw && typeof raw === 'object') {
-    Object.keys(raw).forEach((key) => {
-      map[key] = raw[key];
-    });
-  }
-  return map;
+function items(list) {
+  return (list || []).map(function (item) {
+    var v = item.variant || {};
+    var p = v.product || {};
+    return {
+      product_id: p.id || null,
+      variant_id: v.id || null,
+      title: item.title || p.title || null,
+      variant_title: v.title || null,
+      sku: v.sku || null,
+      quantity: item.quantity || null,
+      price: money(v.price),
+    };
+  });
 }
 
-function searchParam(url, key) {
+function pageUrl(event) {
   try {
-    return new URL(url).searchParams.get(key);
-  } catch (_) {
+    return event.context.document.location.href;
+  } catch (e) {
     return null;
   }
 }
 
-function distinctId(event, checkout) {
-  const attrs = checkoutAttributes(checkout);
-  const href = event && event.context && event.context.document && event.context.document.location
-    ? event.context.document.location.href
-    : '';
-  return (
-    attrs.ph_distinct_id ||
-    searchParam(href, 'ph_distinct_id') ||
-    (event && event.clientId) ||
-    'shopify-anonymous'
-  );
-}
-
-function sessionId(event, checkout) {
-  const attrs = checkoutAttributes(checkout);
-  const href = event && event.context && event.context.document && event.context.document.location
-    ? event.context.document.location.href
-    : '';
-  return attrs.ph_session_id || searchParam(href, 'ph_session_id') || undefined;
-}
-
-function lineItems(checkout) {
-  return ((checkout && checkout.lineItems) || []).map((item) => ({
-    product_id: item.variant && item.variant.product && item.variant.product.id,
-    variant_id: item.variant && item.variant.id,
-    title: item.title,
-    variant_title: item.variant && item.variant.title,
-    quantity: item.quantity,
-    price: moneyAmount(item.variant && item.variant.price),
-  }));
-}
-
-function campaignProps(event, checkout) {
-  const href = event && event.context && event.context.document && event.context.document.location
-    ? event.context.document.location.href
-    : '';
-  const attrs = checkoutAttributes(checkout);
-  const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'gbraid', 'wbraid'];
-  const props = {};
-  keys.forEach((key) => {
-    const value = attrs[key] || searchParam(href, key);
-    if (value) props[key] = value;
+function attributeMap(list) {
+  var map = {};
+  (list || []).forEach(function (entry) {
+    if (entry && entry.key && entry.value != null && entry.value !== "") {
+      map[entry.key] = String(entry.value);
+    }
   });
+  return map;
+}
+
+function safeTrackingId(value) {
+  if (!value) return null;
+  var text = String(value).trim();
+  if (!text || text.indexOf("@") !== -1 || text.length > 200) return null;
+  return text;
+}
+
+function cartAttributes() {
+  try {
+    return (init && init.data && init.data.cart && init.data.cart.attributes) || [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function websiteVisitIds(event) {
+  var checkout = event && event.data && event.data.checkout;
+  var maps = [attributeMap(checkout && checkout.attributes), attributeMap(cartAttributes())];
+  var distinctId = null;
+  var sessionId = null;
+  maps.forEach(function (map) {
+    distinctId = distinctId || safeTrackingId(map.ph_distinct_id);
+    sessionId = sessionId || safeTrackingId(map.ph_session_id);
+  });
+  return { distinctId: distinctId, sessionId: sessionId };
+}
+
+var linkedDistinctId = null;
+
+function linkWebsiteVisit(event) {
+  var ids = websiteVisitIds(event);
+  if (ids.distinctId && ids.distinctId !== linkedDistinctId) {
+    posthog.identify(ids.distinctId);
+    linkedDistinctId = ids.distinctId;
+  }
+  if (ids.sessionId && typeof posthog.register === "function") {
+    posthog.register({ $session_id: ids.sessionId });
+  }
+  return ids;
+}
+
+function visitProps(event) {
+  var ids = linkWebsiteVisit(event);
+  var props = {};
+  if (ids.sessionId) props.$session_id = ids.sessionId;
+  if (ids.distinctId) props.website_distinct_id = ids.distinctId;
   return props;
 }
 
-function capture(eventName, event, checkout, extra) {
-  const token = (checkout && (checkout.token || checkout.order && checkout.order.id)) || event.id;
-  const insertId = eventName + ':' + token;
-  if (seen[insertId]) return;
-  seen[insertId] = true;
-
-  const total = moneyAmount(checkout && checkout.totalPrice);
-  const currency =
-    (checkout && checkout.currencyCode) ||
-    (checkout && checkout.totalPrice && checkout.totalPrice.currencyCode) ||
-    'USD';
-  const payload = {
-    api_key: POSTHOG_KEY,
-    event: eventName,
-    distinct_id: distinctId(event, checkout),
-    timestamp: event.timestamp,
-    properties: Object.assign(
+analytics.subscribe("product_viewed", function (event) {
+  var v = event.data.productVariant || {};
+  posthog.capture(
+    "product_viewed",
+    Object.assign(
       {
-        $insert_id: insertId,
-        $current_url: event.context && event.context.document && event.context.document.location
-          ? event.context.document.location.href
-          : undefined,
-        source: 'shopify_custom_pixel',
-        checkout_token: checkout && checkout.token,
-        order_id: checkout && checkout.order && checkout.order.id,
-        value: total,
-        revenue: total,
-        currency: currency,
-        item_count: ((checkout && checkout.lineItems) || []).reduce((sum, item) => sum + (item.quantity || 0), 0),
-        items: lineItems(checkout),
-        $session_id: sessionId(event, checkout),
+        product_id: v.product ? v.product.id : null,
+        variant_id: v.id || null,
+        title: v.product ? v.product.title : null,
+        variant_title: v.title || null,
+        sku: v.sku || null,
+        price: money(v.price),
+        currency: v.price ? v.price.currencyCode : null,
+        value: money(v.price),
+        $current_url: pageUrl(event),
+        source: "shopify_pixel",
       },
-      campaignProps(event, checkout),
-      extra || {}
-    ),
-  };
-
-  fetch(POSTHOG_HOST + '/i/v0/e/', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-    keepalive: true,
-  });
-}
-
-analytics.subscribe('checkout_started', (event) => {
-  capture('checkout_started', event, event.data && event.data.checkout);
+      visitProps(event)
+    )
+  );
 });
 
-analytics.subscribe('checkout_completed', (event) => {
-  capture('purchase', event, event.data && event.data.checkout, {
-    conversion_stage: 'purchase',
-  });
+analytics.subscribe("product_added_to_cart", function (event) {
+  var line = event.data.cartLine || {};
+  var v = line.merchandise || {};
+  posthog.capture(
+    "product_added_to_cart",
+    Object.assign(
+      {
+        product_id: v.product ? v.product.id : null,
+        variant_id: v.id || null,
+        title: v.product ? v.product.title : null,
+        variant_title: v.title || null,
+        sku: v.sku || null,
+        quantity: line.quantity || null,
+        price: money(v.price),
+        value: money(line.cost && line.cost.totalAmount),
+        currency: line.cost && line.cost.totalAmount ? line.cost.totalAmount.currencyCode : v.price ? v.price.currencyCode : null,
+        $current_url: pageUrl(event),
+        source: "shopify_pixel",
+      },
+      visitProps(event)
+    )
+  );
+});
+
+function checkoutProps(event) {
+  var c = event.data.checkout || {};
+  return Object.assign(
+    {
+      checkout_token: c.token || null,
+      value: money(c.totalPrice),
+      subtotal: money(c.subtotalPrice),
+      tax: money(c.totalTax),
+      currency: c.currencyCode || (c.totalPrice ? c.totalPrice.currencyCode : null),
+      item_count: (c.lineItems || []).reduce(function (n, i) {
+        return n + (i.quantity || 0);
+      }, 0),
+      products: items(c.lineItems),
+      $current_url: pageUrl(event),
+      source: "shopify_pixel",
+    },
+    visitProps(event)
+  );
+}
+
+analytics.subscribe("checkout_started", function (event) {
+  posthog.capture("checkout_started", checkoutProps(event));
+});
+
+analytics.subscribe("checkout_completed", function (event) {
+  var props = checkoutProps(event);
+  var order = event.data.checkout && event.data.checkout.order;
+  props.order_id = order ? order.id : null;
+  posthog.capture("checkout_completed", props);
 });

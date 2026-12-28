@@ -16,12 +16,16 @@ import {
 } from './lib/schema.mjs';
 import {
   DRIED_BSFL_PRODUCT_ID,
+  FRASS_PRODUCT_ID,
+  META_PIXEL_SNIPPET,
+  NELLIES_GARDEN_LOGO_HTML,
   POSTHOG_SNIPPET,
   SAMPLE_PRODUCT_ID,
   buyButtonLabel,
   featuredDriedBags,
   formatMoney,
   pricePerPound,
+  sanitizeMetaDescription,
   shippingNoteForVariant,
   sortVariantsForSale,
   variantLabel,
@@ -96,13 +100,6 @@ const escapeHtml = (value) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-
-const sanitizeMetaDescription = (value) => {
-  const text = String(value || '').replace(/\s+/g, ' ').trim();
-  if (!text) return '';
-  if (text.length <= 158) return text;
-  return `${text.slice(0, 155)}...`;
-};
 
 const replaceFirstJsonLdScript = (html, jsonLdObject) => {
   return html.replace(
@@ -560,6 +557,7 @@ const renderProductDetailHtml = ({ mappedProduct, jsonLdGraph, sampleProduct }) 
       });
     </script>
 ${POSTHOG_SNIPPET}
+${META_PIXEL_SNIPPET}
     <script type="application/ld+json">
 ${serializeJsonLd(jsonLdGraph)
   .split('\n')
@@ -601,7 +599,7 @@ ${serializeJsonLd(jsonLdGraph)
       <section class="page-hero">
         <div class="container page-hero__layout">
           <div class="page-hero__content">
-            <p class="eyebrow">White Eagle Nutrition product detail</p>
+${mappedProduct.id === FRASS_PRODUCT_ID ? `${NELLIES_GARDEN_LOGO_HTML}\n` : ''}            <p class="eyebrow">White Eagle Nutrition product detail</p>
             <h1>${escapeHtml(mappedProduct.title)}</h1>
             <p>${escapeHtml(mappedProduct.description)}</p>
             <p class="buy-card__shipping">${shippingSummary}</p>
@@ -709,6 +707,7 @@ const run = async () => {
       return {
         ...product,
         ...(isDriedBsfl ? { metaDescription: DRIED_BSFL_META_DESCRIPTION } : {}),
+        ...(product.id === SAMPLE_PRODUCT_ID ? { metaDescription: product.description } : {}),
         anchor: mapping.anchor,
         detailPath,
         detailUrl,
