@@ -57,6 +57,16 @@ for(const [folder,file,site] of [['wen', 'assets/js/main.js', 'whiteeaglenutriti
   assert.equal(u.searchParams.get('utm_source'),'partner');
   assert.equal(u.searchParams.get('utm_medium'),'email');
  });
+ test(`${folder}: a later campaign replaces earlier UTM fields`,()=>{
+  const store={};
+  run({href:`https://${site}/?utm_source=google&utm_medium=cpc&utm_campaign=first_wave`,store});
+  const later=run({href:`https://${site}/products/free-bsfl-sample?utm_source=newsletter`,store});
+  const u=new URL(later.click('https://whiteeaglenutrition.myshopify.com/cart/123:1'));
+  assert.equal(u.searchParams.get('utm_source'),'newsletter');
+  assert.equal(u.searchParams.get('utm_medium'),'referral');
+  assert.equal(u.searchParams.get('utm_campaign'),null);
+  assert.equal(JSON.parse(store.wen_campaign_params).utm_campaign,undefined);
+ });
  test(`${folder}: privacy mode does not persist or copy click IDs`,()=>{
   const store={};
   const r=run({href:`https://${site}/?gclid=SecretClick`,store,nav:{globalPrivacyControl:true}});
