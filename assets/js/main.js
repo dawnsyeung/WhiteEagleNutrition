@@ -1262,37 +1262,64 @@
   if (window.__shopifyReferralReady || ![site, 'www.' + site].includes(location.hostname)) return;
   window.__shopifyReferralReady = true;
   var clickIdKeys = ['gclid', 'gbraid', 'wbraid'];
+  var campaignKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
   var clickIdStoreKey = 'wen_google_ads_click_ids';
+  var campaignStoreKey = 'wen_campaign_params';
   function denied() {
     return navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' ||
       (window.posthog && typeof window.posthog.has_opted_out_capturing === 'function' && window.posthog.has_opted_out_capturing() === true);
   }
-  function readStoredClickIds() {
+  function readStored(key) {
     try {
-      var raw = window.sessionStorage && sessionStorage.getItem(clickIdStoreKey);
+      var raw = window.sessionStorage && sessionStorage.getItem(key);
       var parsed = raw ? JSON.parse(raw) : {};
       return parsed && typeof parsed === 'object' ? parsed : {};
     } catch (_) {
       return {};
     }
   }
-  function rememberClickIds() {
+  function writeStored(key, value) {
+    try { sessionStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+  }
+  function rememberParams(keys, storeKey) {
     if (denied()) return;
     var current;
     try { current = new URL(location.href); } catch (_) { return; }
-    var stored = readStoredClickIds();
+    var stored = readStored(storeKey);
     var changed = false;
-    clickIdKeys.forEach(function (key) {
-      var value = current.searchParams.get(key);
+    keys.forEach(function (name) {
+      var value = current.searchParams.get(name);
       if (value) {
-        stored[key] = value;
+        stored[name] = value;
         changed = true;
       }
     });
-    if (!changed) return;
-    try { sessionStorage.setItem(clickIdStoreKey, JSON.stringify(stored)); } catch (_) {}
+    if (changed) writeStored(storeKey, stored);
   }
-  rememberClickIds();
+  function posthogId(method) {
+    var client = window.posthog;
+    if (!client || typeof client[method] !== 'function') return '';
+    try { return String(client[method]() || ''); } catch (_) { return ''; }
+  }
+  function captureProductView() {
+    if (denied() || window.__wenProductViewed) return;
+    if (!/^\/products\/[^/]+/.test(location.pathname)) return;
+    var client = window.posthog;
+    if (!client || typeof client.capture !== 'function') return;
+    window.__wenProductViewed = true;
+    var heading = document.querySelector('h1');
+    var firstBuy = document.querySelector('a[data-wen-product]');
+    client.capture('product_viewed', {
+      site: site,
+      page: location.pathname,
+      product_name: (firstBuy && firstBuy.getAttribute('data-wen-product')) || (heading && heading.textContent) || '',
+      conversion_stage: 'product_view'
+    });
+  }
+  rememberParams(clickIdKeys, clickIdStoreKey);
+  rememberParams(campaignKeys, campaignStoreKey);
+  captureProductView();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', captureProductView);
   document.addEventListener('click', function (event) {
     var link = event.target && event.target.closest && event.target.closest('a[href]');
     if (!link || event.defaultPrevented || denied()) return;
@@ -1300,26 +1327,54 @@
     try { target = new URL(link.href, location.href); } catch (_) { return; }
     if (target.protocol !== 'https:' || target.hostname !== 'whiteeaglenutrition.myshopify.com' || target.username || target.password) return;
     // Preserve the product, variant, quantity and existing campaign values.
-    // Copy only Google Ads click IDs from the current URL or this tab's session.
+    // Copy Google Ads click IDs and inbound UTMs from the current URL or this tab's session.
     // Other inbound query values, cookies and customer identifiers stay behind.
-    if (!target.searchParams.has('utm_source')) target.searchParams.set('utm_source', site);
-    if (!target.searchParams.has('utm_medium')) target.searchParams.set('utm_medium', 'referral');
     var incoming;
     try { incoming = new URL(location.href); } catch (_) { incoming = null; }
-    var stored = readStoredClickIds();
+    var storedCampaign = readStored(campaignStoreKey);
+    campaignKeys.forEach(function (key) {
+      if (target.searchParams.has(key)) return;
+      var value = (incoming && incoming.searchParams.get(key)) || storedCampaign[key];
+      if (value) target.searchParams.set(key, value);
+    });
+    if (!target.searchParams.has('utm_source')) target.searchParams.set('utm_source', site);
+    if (!target.searchParams.has('utm_medium')) target.searchParams.set('utm_medium', 'referral');
+    var stored = readStored(clickIdStoreKey);
     clickIdKeys.forEach(function (key) {
       if (target.searchParams.has(key)) return;
       var value = (incoming && incoming.searchParams.get(key)) || stored[key];
       if (value) target.searchParams.set(key, value);
     });
+    var distinctId = posthogId('get_distinct_id');
+    var sessionId = posthogId('get_session_id');
+    if (distinctId && !target.searchParams.has('attributes[ph_distinct_id]')) {
+      target.searchParams.set('attributes[ph_distinct_id]', distinctId);
+    }
+    if (sessionId && !target.searchParams.has('attributes[ph_session_id]')) {
+      target.searchParams.set('attributes[ph_session_id]', sessionId);
+    }
+    campaignKeys.concat(clickIdKeys).forEach(function (key) {
+      var value = target.searchParams.get(key);
+      if (value && !target.searchParams.has('attributes[' + key + ']')) {
+        target.searchParams.set('attributes[' + key + ']', value);
+      }
+    });
     link.href = target.href;
     var client = window.posthog;
     if (client && typeof client.capture === 'function') {
+      var attr = function (name) {
+        return typeof link.getAttribute === 'function' ? link.getAttribute(name) : null;
+      };
+      var price = attr('data-wen-price');
       client.capture('shopify_click', {
         site: site,
         page: location.pathname,
         destination_host: target.hostname,
-        conversion_stage: 'outbound_click'
+        conversion_stage: 'outbound_click',
+        product_name: attr('data-wen-product') || undefined,
+        variant_name: attr('data-wen-variant') || undefined,
+        price: price ? Number(price) : undefined,
+        currency: attr('data-wen-currency') || undefined
       });
     }
   }, true);

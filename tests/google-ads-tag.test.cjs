@@ -31,3 +31,18 @@ test('generated product pages keep the Google tag in the schema build template',
   assert.ok(generator.includes('whiteeaglenutrition.myshopify.com'));
   assert.ok(generator.includes('linker'));
 });
+
+test('generated product pages load the existing PostHog project',()=>{
+  const files=fs.readdirSync('products').filter((file)=>file.endsWith('.html'));
+  assert.ok(files.length>0);
+  for (const file of files) {
+    const html=fs.readFileSync(`products/${file}`,'utf8');
+    assert.ok(html.includes("posthog.init('phc_mWecd5gQP9g3xt2yI4VbfuDQg9rCcTNhBZnNPmr09x6'"), `${file} is missing PostHog`);
+    assert.ok(html.includes('https://us.i.posthog.com'), `${file} is missing the PostHog US host`);
+    assert.ok(html.includes(`gtag('config', '${TAG_ID}'`), `${file} lost Google Ads tracking`);
+  }
+  const generator=fs.readFileSync('scripts/structured-data/generate.mjs','utf8');
+  const commerce=fs.readFileSync('scripts/structured-data/lib/commerce.mjs','utf8');
+  assert.ok(generator.includes('POSTHOG_SNIPPET'));
+  assert.ok(commerce.includes('phc_mWecd5gQP9g3xt2yI4VbfuDQg9rCcTNhBZnNPmr09x6'));
+});

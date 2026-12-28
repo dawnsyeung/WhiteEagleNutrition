@@ -1,4 +1,4 @@
-Direct Shopify links receive site-source referral UTMs without replacing variants, quantities or existing campaign values. This is not purchase tracking: Shopify owns checkout-completed events.
+Direct Shopify links keep inbound campaign UTMs and Google Ads click IDs when those values are present, and otherwise receive site-source referral UTMs. Variant IDs, quantities, and existing campaign values stay intact. Product pages load the existing PostHog project and record `product_viewed`. Outbound Shopify clicks still record `shopify_click`. Checkout starts and purchases are recorded only after the Shopify custom pixel in `shopify/posthog-custom-pixel.js` is connected; see `shopify/POSTHOG_PIXEL_SETUP.md`.
 
 Google Ads conversion tracking uses tag `AW-17813054995` on every public page, including generated product detail pages. Each tag config enables cross-domain linking for `whiteeaglenutrition.com`, `www.whiteeaglenutrition.com`, and `whiteeaglenutrition.myshopify.com` so Google click attribution can continue into Shopify checkout.
 

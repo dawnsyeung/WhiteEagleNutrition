@@ -27,7 +27,7 @@ for(const [folder,file,site] of [['wen', 'assets/js/main.js', 'whiteeaglenutriti
   assert.equal(u.searchParams.get('gclid'),'TeStClick');
   assert.equal(u.searchParams.get('gbraid'),'GbRaid1');
   assert.equal(u.searchParams.get('wbraid'),'WbRaid1');
-  assert.equal(u.searchParams.get('utm_source'),site);
+  assert.equal(u.searchParams.get('utm_source'),'google');
   assert.equal(u.searchParams.get('utm_medium'),'referral');
   assert.equal(u.searchParams.get('email'),null);
   assert.equal(JSON.stringify(r.events).includes('TeStClick'),false);
@@ -40,6 +40,15 @@ for(const [folder,file,site] of [['wen', 'assets/js/main.js', 'whiteeaglenutriti
   assert.equal(u.searchParams.get('gclid'),'PersistedClick');
   assert.equal(u.searchParams.get('utm_campaign'),'holiday_stocking_2026');
   assert.equal(u.searchParams.get('utm_source'),site);
+ });
+ test(`${folder}: inbound campaign UTMs copy onto Shopify links`,()=>{
+  const r=run({href:`https://${site}/products/2lb-bag-of-whole-dried-black-soldier-fly-larvae-bsfl?utm_source=google&utm_medium=cpc&utm_campaign=bsfl_bags&gclid=ClickKeep`});
+  const u=new URL(r.click('https://whiteeaglenutrition.myshopify.com/cart/123:1'));
+  assert.equal(u.searchParams.get('utm_source'),'google');
+  assert.equal(u.searchParams.get('utm_medium'),'cpc');
+  assert.equal(u.searchParams.get('utm_campaign'),'bsfl_bags');
+  assert.equal(u.searchParams.get('gclid'),'ClickKeep');
+  assert.equal(u.searchParams.get('attributes[utm_source]'),'google');
  });
  test(`${folder}: existing destination click IDs and campaign UTMs stay intact`,()=>{
   const r=run({href:`https://${site}/?gclid=IncomingClick`});
