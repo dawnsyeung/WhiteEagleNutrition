@@ -15,7 +15,7 @@ Yes. Update the existing pixel if you want checkout events tied to the website v
 3. Replace the pixel code with the contents of `shopify/posthog-custom-pixel.js`.
 4. Save. Keep the pixel connected, with analytics permission enabled.
 
-The updated pixel still sends no customer name, email, phone, or address. It only reads the anonymous PostHog IDs already stored as cart attributes, then uses those IDs when capturing Shopify events.
+The updated pixel still sends no customer name, email, phone, or address. It reads the anonymous PostHog IDs and the campaign/click-ID values already stored as cart attributes, then uses those values when capturing Shopify events.
 
 Until that existing pixel is updated, Shopify continues to record `checkout_completed` with the current pixel, and website-to-checkout linking stays incomplete.
 

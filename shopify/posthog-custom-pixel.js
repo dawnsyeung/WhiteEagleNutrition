@@ -141,9 +141,25 @@ function linkWebsiteVisit(event) {
   return ids;
 }
 
+function campaignProps(event) {
+  var checkout = event && event.data && event.data.checkout;
+  var maps = [attributeMap(checkout && checkout.attributes), attributeMap(cartAttributes())];
+  var keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "gbraid", "wbraid"];
+  var props = {};
+  keys.forEach(function (key) {
+    maps.forEach(function (map) {
+      var value = map[key] ? String(map[key]).trim() : "";
+      if (!props[key] && value && value.indexOf("@") === -1 && value.length <= 200) {
+        props[key] = value;
+      }
+    });
+  });
+  return props;
+}
+
 function visitProps(event) {
   var ids = linkWebsiteVisit(event);
-  var props = {};
+  var props = campaignProps(event);
   if (ids.sessionId) props.$session_id = ids.sessionId;
   if (ids.distinctId) props.website_distinct_id = ids.distinctId;
   return props;

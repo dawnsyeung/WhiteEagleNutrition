@@ -63,6 +63,8 @@ test('custom pixel matches the installed Shopify pixel and avoids personal data'
   assert.equal(pixel.includes('billingAddress'),false);
   assert.ok(pixel.includes('ph_distinct_id'));
   assert.ok(pixel.includes('ph_session_id'));
+  assert.ok(pixel.includes('utm_source'));
+  assert.ok(pixel.includes('gclid'));
   assert.ok(setup.includes('190152844'));
   assert.ok(setup.includes('Do **not** add another custom pixel'));
   assert.ok(setup.includes('Shopify pixel needs updating'));
