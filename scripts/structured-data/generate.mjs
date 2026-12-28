@@ -35,6 +35,22 @@ const DRIED_BSFL_DESCRIPTION =
   '100% whole dried black soldier fly larvae (BSFL), with no added ingredients. Offer as a treat or feed topper alongside a complete diet for poultry and other insect-eating animals. For animal feeding only.';
 const DRIED_BSFL_META_DESCRIPTION =
   'Shop whole dried black soldier fly larvae (BSFL) for poultry and other insect-eating animals. Compare bag and bulk options and check shipping.';
+const FRASS_DESCRIPTION =
+  "Nellie's Garden 100% Black Soldier Fly Frass is an all-natural, chemical-free, non-toxic soil amendment made in Texas, USA. It provides a 4-3-3 guaranteed analysis of balanced slow-release nutrition, plus natural chitin and beneficial microbes that support strong roots, soil structure, and plant vitality. Safe for vegetables, herbs, flowers, containers, raised beds, and seed-starting mixes. Work into soil or mix with water.";
+const FRASS_META_DESCRIPTION =
+  "Made in Texas, USA. Nellie's Garden 100% BSFL frass, 4-3-3 analysis. All-natural, chemical-free, non-toxic. Free contiguous U.S. shipping.";
+const FRASS_ORIGIN_BADGE_HTML = `<p class="origin-badge"><strong>Made in Texas, USA</strong><span>Produced &amp; Packed in Bleiblerville, TX</span></p>`;
+const FRASS_ORIGIN_CALLOUT_HTML = `<p class="origin-callout"><strong>Made in Texas, USA</strong><span>Produced &amp; Packed in Bleiblerville, TX</span></p>`;
+const FRASS_BENEFITS_HTML = `<section class="frass-benefits" aria-labelledby="frass-benefits-heading">
+              <h2 id="frass-benefits-heading">What's on the label</h2>
+              <ul>
+                <li><strong>100% Black Soldier Fly Frass</strong> (Nellie's Garden)</li>
+                <li><strong>4-3-3 Guaranteed Analysis</strong> — balanced slow-release nutrition</li>
+                <li><strong>Natural chitin &amp; beneficial microbes</strong> — supports strong roots, soil structure, and plant vitality</li>
+                <li><strong>Chemical Free · Natural · Non-Toxic</strong> — safe for vegetables, herbs, flowers, containers, raised beds, and seed-starting mixes</li>
+                <li><strong>Free standard shipping</strong> in the 48 contiguous US states (ships within 48 hours from Bleiblerville, TX)</li>
+              </ul>
+            </section>`;
 const SHIPPING_POLICY_LINK = `<a href="/shipping">Read shipping details</a>`;
 
 const ROOT = process.cwd();
@@ -433,7 +449,9 @@ const renderBuyCard = (product, variant, { featured = false } = {}) => {
             <article class="buy-card${featured ? ' buy-card--featured' : ''}">
               ${featured ? '<p class="buy-card__eyebrow">Larger bag</p>' : ''}
               <h3>${escapeHtml(label)}</h3>
-              <p class="buy-card__price"><strong>${escapeHtml(formatMoney(variant.price.amount))}</strong> ${escapeHtml(variant.price.currencyCode)}</p>
+              <p class="buy-card__price"><strong>${escapeHtml(formatMoney(variant.price.amount))}</strong> ${escapeHtml(variant.price.currencyCode)}</p>${
+                product.id === FRASS_PRODUCT_ID ? `\n              ${FRASS_ORIGIN_CALLOUT_HTML}` : ''
+              }
               ${perPound ? `<p class="buy-card__unit">${escapeHtml(formatMoney(perPound))} per lb</p>` : ''}
               <p><strong>Availability:</strong> ${escapeHtml(isInStock ? 'In stock' : 'Out of stock')}</p>
               <p class="buy-card__shipping">${escapeHtml(shippingNoteForVariant(variant))} ${SHIPPING_POLICY_LINK}.</p>
@@ -486,6 +504,10 @@ const renderDirectPurchaseHtml = (product) => {
 const renderProductDetailHtml = ({ mappedProduct, jsonLdGraph, sampleProduct }) => {
   const firstImage = mappedProduct.images[0] || canonicalUrl('/assets/images/products/basket.png');
   const metaDescription = mappedProduct.metaDescription ?? sanitizeMetaDescription(mappedProduct.description);
+  const isFrass = mappedProduct.id === FRASS_PRODUCT_ID;
+  const pageTitle = isFrass
+    ? `${mappedProduct.title} | Made in Texas, USA | White Eagle Nutrition`
+    : `${mappedProduct.title} | White Eagle Nutrition`;
   const orderedVariants = sortVariantsForSale(mappedProduct, mappedProduct.variants);
   const variantCards = orderedVariants
     .map((variant) =>
@@ -523,7 +545,7 @@ const renderProductDetailHtml = ({ mappedProduct, jsonLdGraph, sampleProduct }) 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="${escapeHtml(metaDescription)}" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <title>${escapeHtml(mappedProduct.title)} | White Eagle Nutrition</title>
+    <title>${escapeHtml(pageTitle)}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -535,13 +557,13 @@ const renderProductDetailHtml = ({ mappedProduct, jsonLdGraph, sampleProduct }) 
     <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
     <link rel="canonical" href="${escapeHtml(mappedProduct.detailUrl)}" />
     <meta property="og:type" content="product" />
-    <meta property="og:title" content="${escapeHtml(mappedProduct.title)} | White Eagle Nutrition" />
+    <meta property="og:title" content="${escapeHtml(pageTitle)}" />
     <meta property="og:description" content="${escapeHtml(metaDescription)}" />
     <meta property="og:url" content="${escapeHtml(mappedProduct.detailUrl)}" />
     <meta property="og:image" content="${escapeHtml(firstImage)}" />
     <meta property="og:site_name" content="White Eagle Nutrition" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="${escapeHtml(mappedProduct.title)} | White Eagle Nutrition" />
+    <meta name="twitter:title" content="${escapeHtml(pageTitle)}" />
     <meta name="twitter:description" content="${escapeHtml(metaDescription)}" />
     <meta name="twitter:image" content="${escapeHtml(firstImage)}" />
     <!-- Google tag (gtag.js) -->
@@ -599,10 +621,18 @@ ${serializeJsonLd(jsonLdGraph)
       <section class="page-hero">
         <div class="container page-hero__layout">
           <div class="page-hero__content">
-${mappedProduct.id === FRASS_PRODUCT_ID ? `${NELLIES_GARDEN_LOGO_HTML}\n` : ''}            <p class="eyebrow">White Eagle Nutrition product detail</p>
+${isFrass ? `${NELLIES_GARDEN_LOGO_HTML}\n` : ''}            <p class="eyebrow">${isFrass ? 'Made in Texas, USA' : 'White Eagle Nutrition product detail'}</p>
             <h1>${escapeHtml(mappedProduct.title)}</h1>
-            <p>${escapeHtml(mappedProduct.description)}</p>
-            <p class="buy-card__shipping">${shippingSummary}</p>
+${
+  isFrass
+    ? `            ${FRASS_ORIGIN_BADGE_HTML}
+${
+  primaryVariant
+    ? `            <p class="hero-price buy-card__price"><strong>${escapeHtml(formatMoney(primaryVariant.price.amount))}</strong> ${escapeHtml(primaryVariant.price.currencyCode)}</p>
+            ${FRASS_ORIGIN_CALLOUT_HTML}
+`
+    : ''
+}            <p class="buy-card__shipping">${shippingSummary}</p>
             <div class="cta__buttons">
               ${
                 primaryVariant
@@ -612,6 +642,20 @@ ${mappedProduct.id === FRASS_PRODUCT_ID ? `${NELLIES_GARDEN_LOGO_HTML}\n` : ''} 
               <a class="btn btn-outline" href="#variant-options-heading">See all options</a>
               ${sampleCta}
             </div>
+            ${FRASS_BENEFITS_HTML}
+            <p>${escapeHtml(mappedProduct.description)}</p>`
+    : `            <p>${escapeHtml(mappedProduct.description)}</p>
+            <p class="buy-card__shipping">${shippingSummary}</p>
+            <div class="cta__buttons">
+              ${
+                primaryVariant
+                  ? `<a class="btn btn-primary buy-card__button" href="${escapeHtml(primaryUrl)}" ${buyLinkAttrs(mappedProduct, primaryVariant)}>${escapeHtml(primaryLabel)}</a>`
+                  : '<span class="btn btn-outline" aria-disabled="true">Out of stock</span>'
+              }
+              <a class="btn btn-outline" href="#variant-options-heading">See all options</a>
+              ${sampleCta}
+            </div>`
+}
           </div>
           <div class="page-hero__visual" role="presentation">
             <img src="${escapeHtml(firstImage)}" alt="${escapeHtml(mappedProduct.title)} product image" loading="eager" decoding="async" />
@@ -695,18 +739,22 @@ const run = async () => {
     .filter(({ product }) => Boolean(product))
     .map(({ mapping, product: storefrontProduct }) => {
       const isDriedBsfl = storefrontProduct.id === DRIED_BSFL_PRODUCT_ID;
+      const isFrass = storefrontProduct.id === FRASS_PRODUCT_ID;
       const product = isDriedBsfl
         ? { ...storefrontProduct, description: DRIED_BSFL_DESCRIPTION }
-        : {
-            ...storefrontProduct,
-            description: String(storefrontProduct.description || '').replace(/([.!?])(\$)/g, '$1 $2'),
-          };
+        : isFrass
+          ? { ...storefrontProduct, description: FRASS_DESCRIPTION }
+          : {
+              ...storefrontProduct,
+              description: String(storefrontProduct.description || '').replace(/([.!?])(\$)/g, '$1 $2'),
+            };
       const detailPath = `/products/${product.handle}`;
       const detailUrl = canonicalUrl(detailPath);
       const purchaseBaseUrl = `${canonicalUrl('/products')}#${mapping.anchor}`;
       return {
         ...product,
         ...(isDriedBsfl ? { metaDescription: DRIED_BSFL_META_DESCRIPTION } : {}),
+        ...(isFrass ? { metaDescription: FRASS_META_DESCRIPTION } : {}),
         ...(product.id === SAMPLE_PRODUCT_ID ? { metaDescription: product.description } : {}),
         anchor: mapping.anchor,
         detailPath,
