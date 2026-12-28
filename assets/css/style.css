@@ -5208,6 +5208,119 @@ h1, h2, h3, h4, h5, h6 {
   width: min(100%, 28rem);
 }
 
+.origin-badge,
+.origin-callout {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.45rem;
+  margin: 0 0 1rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid rgba(161, 68, 12, 0.35);
+  border-radius: 999px;
+  background: #fff7ef;
+  color: var(--color-primary-dark);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  max-width: 100%;
+}
+
+.origin-badge strong,
+.origin-callout strong {
+  font-weight: 700;
+}
+
+.origin-badge span::before,
+.origin-callout span::before {
+  content: '· ';
+}
+
+.page-hero .origin-badge,
+.page-hero .origin-callout,
+.buy-card .origin-callout {
+  color: var(--color-primary-dark);
+}
+
+.hero-price {
+  margin: 0 0 0.65rem;
+  font-size: 1.6rem;
+  color: var(--color-text);
+}
+
+.frass-benefits {
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid rgba(139, 126, 93, 0.55);
+  border-radius: var(--radius-md);
+  background: #fff;
+  max-width: 720px;
+}
+
+.frass-benefits h2 {
+  margin: 0 0 0.7rem;
+  font-size: 1.15rem;
+}
+
+.frass-benefits ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.frass-benefits li {
+  margin: 0;
+  padding-left: 1.15rem;
+  position: relative;
+  color: var(--color-text);
+  line-height: 1.45;
+}
+
+.frass-benefits li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.buy-card .origin-callout {
+  margin: 0.15rem 0 0.2rem;
+  font-size: 0.86rem;
+}
+
+.page-product-detail .page-hero__content .nellies-logo-panel img {
+  width: min(100%, 320px);
+}
+
+.page-product-detail .frass-benefits {
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 640px) {
+  .origin-badge,
+  .origin-callout {
+    flex-direction: column;
+    align-items: flex-start;
+    border-radius: 14px;
+    gap: 0.1rem;
+  }
+
+  .origin-badge span::before,
+  .origin-callout span::before {
+    content: none;
+  }
+
+  .page-product-detail .page-hero__content .nellies-logo-panel img {
+    width: min(100%, 240px);
+  }
+}
+
 .page-products #products-dried-component,
 .page-products #products-live-component,
 .page-products #products-frass-component,
