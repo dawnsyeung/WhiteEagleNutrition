@@ -42,38 +42,43 @@ test('frass product page keeps the Nellie\'s Garden logo', () => {
   assert.ok(html.includes('nellies-garden-logo-600.png'));
   assert.ok(html.includes('alt="Nellie\'s Garden logo"'));
 });
-test('frass product page leads with Texas origin and label benefits', () => {
+test('frass product page leads with garden-fertilizer benefits', () => {
   const html = read('products/frass-soil-amendment-2lb-bag.html');
-  assert.ok(html.includes('<title>Frass Soil Amendment, 2lb Bag | Made in Texas, USA | White Eagle Nutrition</title>'));
+  assert.ok(html.includes('<title>Natural 4-3-3 Garden Fertilizer &amp; Soil Amendment (Texas-Made Frass) | White Eagle Nutrition</title>'));
+  assert.ok(html.includes('<h1>Natural 4-3-3 Garden Fertilizer &amp; Soil Amendment (Texas-Made Frass)</h1>'));
   assert.ok(html.includes('Made in Texas, USA'));
   assert.ok(html.includes('Produced &amp; Packed in Bleiblerville, TX'));
-  assert.ok(html.indexOf('class="origin-badge"') < html.indexOf('hero-price'));
+  assert.ok(html.includes('vegetable gardens, tomatoes and peppers, raised beds, and tired soil'));
+  assert.ok(html.includes('Condition your soil for the season'));
+  assert.ok(html.includes('as soon as the ground can be worked, 2–4 weeks before planting'));
+  assert.ok(html.indexOf('Condition your soil for the season') < html.indexOf('hero-price'));
   assert.ok(html.indexOf('hero-price') < html.indexOf('Buy Frass Soil Amendment, 2lb Bag'));
-  assert.ok(html.indexOf('Buy Frass Soil Amendment, 2lb Bag') < html.indexOf('class="frass-benefits"'));
-  assert.ok(
-    html.indexOf('class="frass-benefits"') <
-      html.indexOf('Nellie&#39;s Garden 100% Black Soldier Fly Frass is an all-natural, chemical-free, non-toxic')
-  );
-  assert.ok(html.includes('class="origin-badge"'));
-  assert.ok(html.includes('class="origin-callout"'));
-  assert.ok(html.includes('100% Black Soldier Fly Frass'));
-  assert.ok(html.includes('4-3-3 Guaranteed Analysis'));
-  assert.ok(html.includes('Natural chitin'));
-  assert.ok(html.includes('Chemical Free · Natural · Non-Toxic'));
-  assert.ok(html.includes('chemical-free'));
-  assert.ok(html.includes('non-toxic'));
-  assert.ok(html.includes('all-natural'));
-  assert.ok(html.includes('Free standard shipping'));
-  assert.ok(html.includes('48 contiguous US states'));
-  assert.ok(html.includes('ships within 48 hours from Bleiblerville, TX'));
+  assert.ok(html.includes('Great for'));
+  assert.ok(html.includes('Tomatoes &amp; peppers'));
+  assert.ok(html.includes('Raised beds'));
+  assert.ok(html.includes('100% black soldier fly frass'));
+  assert.ok(html.includes('no synthetics or fillers'));
+  assert.ok(html.includes('4-3-3 guaranteed analysis'));
+  assert.ok(html.includes('Natural chitin and beneficial microbes'));
+  assert.ok(html.includes('1 pound per 100 square feet'));
+  assert.ok(html.includes('1 tablespoon thoroughly into the soil surrounding each planting hole'));
+  assert.ok(html.includes('2 cups per 10 sq ft'));
+  assert.ok(html.includes('HENRY Y.'));
+  assert.ok(html.includes('tomato plants'));
+  assert.ok(html.includes('Try a sample'));
+  assert.ok(html.includes('https://whiteeaglenutrition.myshopify.com/cart/51355626799244:1'));
+  assert.ok(html.includes('Free standard shipping in the lower 48'));
+  assert.equal((html.match(/Free standard shipping/g) || []).length, 1);
   assert.ok(html.includes('$21.60'));
   assert.ok(html.includes('Buy Frass Soil Amendment, 2lb Bag'));
+  assert.ok(html.includes('href="https://whiteeaglenutrition.myshopify.com/cart/49929034498188:1"'));
   assert.ok(html.includes('class="mobile-shop-cta"'));
   assert.ok(html.includes('AW-17813054995'));
   assert.ok(html.includes('phc_mWecd5gQP9g3xt2yI4VbfuDQg9rCcTNhBZnNPmr09x6'));
   assert.ok(html.includes("fbq('track', 'PageView'"));
-  assert.equal(html.includes('USDA certified organic'), false);
-  assert.equal(html.includes('Formulated from organic ingredients'), false);
+  assert.equal(/organic/i.test(html), false);
+  assert.equal(/seed-start|seedling|Won't Burn/i.test(html), false);
+  assert.equal(/pest-control|disease/i.test(html), false);
   const otherPages = fs.readdirSync('products').filter((file) => file !== 'frass-soil-amendment-2lb-bag.html');
   for (const file of otherPages) {
     const otherHtml = read(`products/${file}`);
