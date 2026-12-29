@@ -35,23 +35,64 @@ const DRIED_BSFL_DESCRIPTION =
   '100% whole dried black soldier fly larvae (BSFL), with no added ingredients. Offer as a treat or feed topper alongside a complete diet for poultry and other insect-eating animals. For animal feeding only.';
 const DRIED_BSFL_META_DESCRIPTION =
   'Shop whole dried black soldier fly larvae (BSFL) for poultry and other insect-eating animals. Compare bag and bulk options and check shipping.';
+const FRASS_H1 = 'Natural 4-3-3 Garden Fertilizer & Soil Amendment (Texas-Made Frass)';
+const FRASS_PAGE_TITLE = `${FRASS_H1} | White Eagle Nutrition`;
 const FRASS_DESCRIPTION =
-  "Nellie's Garden 100% Black Soldier Fly Frass is an all-natural, chemical-free, non-toxic soil amendment made in Texas, USA. It provides a 4-3-3 guaranteed analysis of balanced slow-release nutrition, plus natural chitin and beneficial microbes that support strong roots, soil structure, and plant vitality. Safe for vegetables, herbs, flowers, containers, raised beds, and seed-starting mixes. Work into soil or mix with water.";
+  "Nellie's Garden natural 4-3-3 garden fertilizer and soil amendment for vegetable gardens, tomatoes, peppers, raised beds, and tired soil. Made in Texas from 100% black soldier fly frass with no synthetics or fillers. Slow-release nutrition plus natural chitin and beneficial microbes. Chemical-free and non-toxic.";
 const FRASS_META_DESCRIPTION =
-  "Made in Texas, USA. Nellie's Garden 100% BSFL frass, 4-3-3 analysis. All-natural, chemical-free, non-toxic. Free contiguous U.S. shipping.";
+  'Natural 4-3-3 garden fertilizer and soil amendment for vegetables, tomatoes, peppers, and raised beds. Made in Texas. Free lower-48 shipping.';
+const FRASS_SAMPLE_VARIANT_ID = '51355626799244';
+const FRASS_SAMPLE_CART_URL = `https://whiteeaglenutrition.myshopify.com/cart/${FRASS_SAMPLE_VARIANT_ID}:1`;
 const FRASS_ORIGIN_BADGE_HTML = `<p class="origin-badge"><strong>Made in Texas, USA</strong><span>Produced &amp; Packed in Bleiblerville, TX</span></p>`;
 const FRASS_ORIGIN_CALLOUT_HTML = `<p class="origin-callout"><strong>Made in Texas, USA</strong><span>Produced &amp; Packed in Bleiblerville, TX</span></p>`;
-const FRASS_BENEFITS_HTML = `<section class="frass-benefits" aria-labelledby="frass-benefits-heading">
-              <h2 id="frass-benefits-heading">What's on the label</h2>
+const FRASS_HERO_COPY_HTML = `<p class="frass-hero-copy">Natural 4-3-3 fertilizer for vegetable gardens, tomatoes and peppers, raised beds, and tired soil.</p>`;
+const FRASS_SEASONAL_HTML = `<p class="frass-seasonal"><strong>Condition your soil for the season:</strong> work in frass as soon as the ground can be worked, 2–4 weeks before planting.</p>`;
+const FRASS_GREAT_FOR_HTML = `<section class="frass-great-for" aria-labelledby="frass-great-for-heading">
+              <h2 id="frass-great-for-heading">Great for</h2>
               <ul>
-                <li><strong>100% Black Soldier Fly Frass</strong> (Nellie's Garden)</li>
-                <li><strong>4-3-3 Guaranteed Analysis</strong> — balanced slow-release nutrition</li>
-                <li><strong>Natural chitin &amp; beneficial microbes</strong> — supports strong roots, soil structure, and plant vitality</li>
-                <li><strong>Chemical Free · Natural · Non-Toxic</strong> — safe for vegetables, herbs, flowers, containers, raised beds, and seed-starting mixes</li>
-                <li><strong>Free standard shipping</strong> in the 48 contiguous US states (ships within 48 hours from Bleiblerville, TX)</li>
+                <li>Vegetables</li>
+                <li>Tomatoes &amp; peppers</li>
+                <li>Raised beds</li>
+                <li>Flower beds</li>
+                <li>Containers</li>
               </ul>
             </section>`;
+const FRASS_BENEFITS_HTML = `<section class="frass-benefits" aria-labelledby="frass-benefits-heading">
+              <h2 id="frass-benefits-heading">Why gardeners use it</h2>
+              <ul>
+                <li><strong>100% black soldier fly frass</strong> with no synthetics or fillers</li>
+                <li><strong>4-3-3 guaranteed analysis</strong> for balanced slow-release nutrition</li>
+                <li><strong>Natural chitin and beneficial microbes</strong> that support strong roots, soil structure, and plant vitality</li>
+                <li><strong>Made in Texas, USA</strong> — produced and packed in Bleiblerville, TX</li>
+                <li><strong>Chemical-free, natural, and non-toxic</strong> for vegetables, herbs, flowers, containers, and raised beds</li>
+              </ul>
+            </section>`;
+const FRASS_DIRECTIONS_HTML = `<section class="frass-directions" aria-labelledby="frass-directions-heading">
+              <h2 id="frass-directions-heading">Coverage and directions</h2>
+              <p>From the bag and back label. Water thoroughly after applying. Do not use frass alone as a potting medium.</p>
+              <ul>
+                <li><strong>Bag usage:</strong> mix 2 cups per 10 sq ft of soil, or top dress around plants.</li>
+                <li><strong>Vegetable gardens and flower beds:</strong> before planting, evenly distribute 1 pound per 100 square feet and mix into the top 3 inches of soil. A 2 lb bag covers about 200 square feet at that rate.</li>
+                <li><strong>Transplants:</strong> mix 1 tablespoon thoroughly into the soil surrounding each planting hole. Avoid placing concentrated frass directly against roots.</li>
+                <li><strong>Potted plants and containers:</strong> mix 1 tablespoon per gallon of potting soil before planting. For established plants, work 1 tablespoon per gallon into the surface, avoiding roots and stems, and repeat every 4 weeks during active growth.</li>
+              </ul>
+            </section>`;
+const FRASS_REVIEW_HTML = `      <section class="ehome-reviews frass-review" aria-labelledby="frass-review-heading">
+        <div class="container">
+          <p class="eyebrow">Customer review</p>
+          <h2 id="frass-review-heading">From a garden buyer</h2>
+          <div class="ehome-reviews__grid">
+            <article class="ehome-review-card">
+              <span class="ehome-review-card__stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+              <blockquote>&ldquo;I&rsquo;ve also tested the frass on my tomato plants and lawn, and it makes a big difference in terms of growth rate.&rdquo;</blockquote>
+              <p class="ehome-review-card__source"><strong>HENRY Y.</strong> &mdash; 5 stars</p>
+            </article>
+          </div>
+        </div>
+      </section>`;
+const FRASS_SAMPLE_CTA_HTML = `<a class="btn btn-outline" href="${FRASS_SAMPLE_CART_URL}" data-wen-product="Frass Soil Amendment Sample, 1 lb" data-wen-variant="Frass Soil Amendment Sample, 1 lb" data-wen-price="5.00" data-wen-currency="USD">Try a sample</a>`;
 const SHIPPING_POLICY_LINK = `<a href="/shipping">Read shipping details</a>`;
+const FRASS_SHIPPING_HTML = `Free standard shipping in the lower 48. Ships within 48 hours from Bleiblerville, TX. ${SHIPPING_POLICY_LINK}.`;
 
 const ROOT = process.cwd();
 const PRODUCT_FOOTER = await fs.readFile(path.join(ROOT, 'scripts/structured-data/templates/product-footer.html'), 'utf8');
@@ -411,7 +452,7 @@ const buildProductDetailGraph = ({ organization, mappedProduct }) => ({
     buildWebsite(),
     buildWebPageSchema({
       pagePath: mappedProduct.detailPath,
-      name: `${mappedProduct.title} | White Eagle Nutrition`,
+      name: mappedProduct.pageTitle ?? `${mappedProduct.title} | White Eagle Nutrition`,
       description: mappedProduct.metaDescription ?? sanitizeMetaDescription(mappedProduct.description),
     }),
     buildBreadcrumbList([
@@ -424,7 +465,7 @@ const buildProductDetailGraph = ({ organization, mappedProduct }) => ({
         url: canonicalUrl('/products'),
       },
       {
-        name: mappedProduct.title,
+        name: mappedProduct.pageHeading ?? mappedProduct.title,
         url: mappedProduct.detailUrl,
       },
     ]),
@@ -440,7 +481,7 @@ const buyLinkAttrs = (product, variant) =>
     `data-wen-currency="${escapeHtml(variant.price.currencyCode)}"`,
   ].join(' ');
 
-const renderBuyCard = (product, variant, { featured = false } = {}) => {
+const renderBuyCard = (product, variant, { featured = false, hideShipping = false } = {}) => {
   const isInStock = variant.availableForSale;
   const variantUrl = variantOfferUrl(product.purchaseBaseUrl || product.detailUrl, variant.id);
   const perPound = pricePerPound(variant);
@@ -454,7 +495,11 @@ const renderBuyCard = (product, variant, { featured = false } = {}) => {
               }
               ${perPound ? `<p class="buy-card__unit">${escapeHtml(formatMoney(perPound))} per lb</p>` : ''}
               <p><strong>Availability:</strong> ${escapeHtml(isInStock ? 'In stock' : 'Out of stock')}</p>
-              <p class="buy-card__shipping">${escapeHtml(shippingNoteForVariant(variant))} ${SHIPPING_POLICY_LINK}.</p>
+              ${
+                hideShipping
+                  ? ''
+                  : `<p class="buy-card__shipping">${escapeHtml(shippingNoteForVariant(variant))} ${SHIPPING_POLICY_LINK}.</p>`
+              }
               ${
                 isInStock
                   ? `<a class="btn btn-primary buy-card__button" href="${escapeHtml(variantUrl)}" ${buyLinkAttrs(product, variant)}>${escapeHtml(buyButtonLabel(product, variant))}</a>`
@@ -505,14 +550,14 @@ const renderProductDetailHtml = ({ mappedProduct, jsonLdGraph, sampleProduct }) 
   const firstImage = mappedProduct.images[0] || canonicalUrl('/assets/images/products/basket.png');
   const metaDescription = mappedProduct.metaDescription ?? sanitizeMetaDescription(mappedProduct.description);
   const isFrass = mappedProduct.id === FRASS_PRODUCT_ID;
-  const pageTitle = isFrass
-    ? `${mappedProduct.title} | Made in Texas, USA | White Eagle Nutrition`
-    : `${mappedProduct.title} | White Eagle Nutrition`;
+  const pageTitle = mappedProduct.pageTitle ?? `${mappedProduct.title} | White Eagle Nutrition`;
+  const pageHeading = mappedProduct.pageHeading ?? mappedProduct.title;
   const orderedVariants = sortVariantsForSale(mappedProduct, mappedProduct.variants);
   const variantCards = orderedVariants
     .map((variant) =>
       renderBuyCard(mappedProduct, variant, {
         featured: mappedProduct.id === DRIED_BSFL_PRODUCT_ID && /^(10|25) LB/i.test(variant.title || ''),
+        hideShipping: isFrass,
       })
     )
     .join('\n');
@@ -524,10 +569,14 @@ const renderProductDetailHtml = ({ mappedProduct, jsonLdGraph, sampleProduct }) 
       ? `<a class="btn btn-outline" href="/products/free-bsfl-sample">Try the $5 sample</a>`
       : mappedProduct.id === SAMPLE_PRODUCT_ID
         ? `<a class="btn btn-outline" href="/products/2lb-bag-of-whole-dried-black-soldier-fly-larvae-bsfl">See 10 lb and 25 lb bags</a>`
-        : `<a class="btn btn-outline" href="/products">Back to all products</a>`;
-  const shippingSummary = primaryVariant
-    ? `${escapeHtml(shippingNoteForVariant(primaryVariant))} ${SHIPPING_POLICY_LINK}.`
-    : `${SHIPPING_POLICY_LINK}.`;
+        : isFrass
+          ? FRASS_SAMPLE_CTA_HTML
+          : `<a class="btn btn-outline" href="/products">Back to all products</a>`;
+  const shippingSummary = isFrass
+    ? FRASS_SHIPPING_HTML
+    : primaryVariant
+      ? `${escapeHtml(shippingNoteForVariant(primaryVariant))} ${SHIPPING_POLICY_LINK}.`
+      : `${SHIPPING_POLICY_LINK}.`;
 
   const imageCards = mappedProduct.images
     .map(
@@ -622,14 +671,15 @@ ${serializeJsonLd(jsonLdGraph)
         <div class="container page-hero__layout">
           <div class="page-hero__content">
 ${isFrass ? `${NELLIES_GARDEN_LOGO_HTML}\n` : ''}            <p class="eyebrow">${isFrass ? 'Made in Texas, USA' : 'White Eagle Nutrition product detail'}</p>
-            <h1>${escapeHtml(mappedProduct.title)}</h1>
+            <h1>${escapeHtml(pageHeading)}</h1>
 ${
   isFrass
-    ? `            ${FRASS_ORIGIN_BADGE_HTML}
+    ? `            ${FRASS_HERO_COPY_HTML}
+            ${FRASS_SEASONAL_HTML}
+            ${FRASS_ORIGIN_BADGE_HTML}
 ${
   primaryVariant
     ? `            <p class="hero-price buy-card__price"><strong>${escapeHtml(formatMoney(primaryVariant.price.amount))}</strong> ${escapeHtml(primaryVariant.price.currencyCode)}</p>
-            ${FRASS_ORIGIN_CALLOUT_HTML}
 `
     : ''
 }            <p class="buy-card__shipping">${shippingSummary}</p>
@@ -642,7 +692,9 @@ ${
               <a class="btn btn-outline" href="#variant-options-heading">See all options</a>
               ${sampleCta}
             </div>
+            ${FRASS_GREAT_FOR_HTML}
             ${FRASS_BENEFITS_HTML}
+            ${FRASS_DIRECTIONS_HTML}
             <p>${escapeHtml(mappedProduct.description)}</p>`
     : `            <p>${escapeHtml(mappedProduct.description)}</p>
             <p class="buy-card__shipping">${shippingSummary}</p>
@@ -666,7 +718,11 @@ ${
       <section class="values" aria-labelledby="variant-options-heading">
         <div class="container">
           <h2 id="variant-options-heading">Available options and pricing</h2>
-          <p class="buy-card__shipping">${shippingSummary}${mappedProduct.id === DRIED_BSFL_PRODUCT_ID ? ' For a 750 lb tote, <a href="/contact">contact us</a> to confirm delivery options before ordering.' : ''}</p>
+          ${
+            isFrass
+              ? ''
+              : `<p class="buy-card__shipping">${shippingSummary}${mappedProduct.id === DRIED_BSFL_PRODUCT_ID ? ' For a 750 lb tote, <a href="/contact">contact us</a> to confirm delivery options before ordering.' : ''}</p>`
+          }
           <div class="buy-grid">
 ${variantCards}
           </div>
@@ -681,7 +737,7 @@ ${imageCards}
           </div>
         </div>
       </section>
-${mappedProduct.id === DRIED_BSFL_PRODUCT_ID ? DRIED_BSFL_REVIEWS : ''}
+${mappedProduct.id === DRIED_BSFL_PRODUCT_ID ? DRIED_BSFL_REVIEWS : ''}${isFrass ? `\n${FRASS_REVIEW_HTML}` : ''}
     </main>
 
 ${PRODUCT_FOOTER}
@@ -754,7 +810,13 @@ const run = async () => {
       return {
         ...product,
         ...(isDriedBsfl ? { metaDescription: DRIED_BSFL_META_DESCRIPTION } : {}),
-        ...(isFrass ? { metaDescription: FRASS_META_DESCRIPTION } : {}),
+        ...(isFrass
+          ? {
+              metaDescription: FRASS_META_DESCRIPTION,
+              pageHeading: FRASS_H1,
+              pageTitle: FRASS_PAGE_TITLE,
+            }
+          : {}),
         ...(product.id === SAMPLE_PRODUCT_ID ? { metaDescription: product.description } : {}),
         anchor: mapping.anchor,
         detailPath,
@@ -762,11 +824,24 @@ const run = async () => {
         purchaseBaseUrl,
         images: [...new Set((product.images?.nodes || []).map((imageNode) => imageNode.url).filter(Boolean))],
         variants: product.variants?.nodes || [],
-        schema: buildProductSchema({
-          product,
-          productUrl: detailUrl,
-          offerBaseUrl: purchaseBaseUrl,
-        }),
+        schema: {
+          ...buildProductSchema({
+            product: isFrass ? { ...product, title: FRASS_H1 } : product,
+            productUrl: detailUrl,
+            offerBaseUrl: purchaseBaseUrl,
+          }),
+          ...(isFrass
+            ? {
+                review: {
+                  '@type': 'Review',
+                  author: { '@type': 'Person', name: 'HENRY Y.' },
+                  reviewRating: { '@type': 'Rating', ratingValue: '5', bestRating: '5' },
+                  reviewBody:
+                    "I've also tested the frass on my tomato plants and lawn, and it makes a big difference in terms of growth rate.",
+                },
+              }
+            : {}),
+        },
       };
     });
 

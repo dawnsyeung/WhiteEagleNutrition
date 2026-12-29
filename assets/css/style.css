@@ -5214,7 +5214,7 @@ h1, h2, h3, h4, h5, h6 {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.2rem 0.45rem;
-  margin: 0 0 1rem;
+  margin: 0 0 0.7rem;
   padding: 0.45rem 0.8rem;
   border: 1px solid rgba(161, 68, 12, 0.35);
   border-radius: 999px;
@@ -5243,7 +5243,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .hero-price {
-  margin: 0 0 0.65rem;
+  margin: 0 0 0.4rem;
   font-size: 1.6rem;
   color: var(--color-text);
 }
@@ -5295,11 +5295,96 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .page-product-detail .page-hero__content .nellies-logo-panel img {
-  width: min(100%, 320px);
+  width: min(100%, 200px);
 }
 
 .page-product-detail .frass-benefits {
   margin-top: 1.25rem;
+}
+
+.page-product-detail .page-hero {
+  padding-top: 1.25rem;
+  padding-bottom: 1.5rem;
+}
+
+.page-product-detail .page-hero__layout {
+  align-items: flex-start;
+}
+
+.page-product-detail .page-hero h1 {
+  max-width: 18em;
+  font-size: clamp(1.7rem, 2.15rem, 2.35rem);
+}
+
+.frass-hero-copy {
+  max-width: 40rem;
+  color: var(--color-text);
+  font-size: 1.05rem;
+}
+
+.frass-seasonal {
+  max-width: 40rem;
+  margin: 0 0 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border-left: 4px solid var(--color-accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: #fff7ef;
+  color: var(--color-text);
+  font-size: 1.02rem;
+  line-height: 1.45;
+}
+
+.frass-great-for,
+.frass-directions {
+  margin: 1.25rem 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid rgba(139, 126, 93, 0.55);
+  border-radius: var(--radius-md);
+  background: #fff;
+  max-width: 720px;
+}
+
+.frass-great-for h2,
+.frass-directions h2 {
+  margin: 0 0 0.7rem;
+  font-size: 1.15rem;
+}
+
+.frass-great-for ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.frass-great-for li {
+  margin: 0;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: #fff7ef;
+  border: 1px solid rgba(161, 68, 12, 0.28);
+  color: var(--color-primary-dark);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.frass-directions p,
+.frass-directions ul {
+  margin: 0 0 0.75rem;
+}
+
+.frass-directions ul {
+  padding-left: 1.15rem;
+}
+
+.frass-directions li {
+  margin: 0 0 0.45rem;
+}
+
+.frass-review {
+  padding-top: 0.5rem;
 }
 
 @media (max-width: 640px) {
@@ -5317,7 +5402,7 @@ h1, h2, h3, h4, h5, h6 {
   }
 
   .page-product-detail .page-hero__content .nellies-logo-panel img {
-    width: min(100%, 240px);
+    width: min(100%, 180px);
   }
 }
 
