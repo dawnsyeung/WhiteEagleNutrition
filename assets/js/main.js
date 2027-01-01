@@ -1186,9 +1186,9 @@
 
     const syncStickyCta = (root, subscribe, url, price) => {
       const sticky = qs('.mobile-shop-cta');
-      if (!sticky || !sticky.hasAttribute('data-wen-product') || !url || !price) return;
       const button = qs('.buy-card__button', root);
-      const label = (button && button.textContent.trim()) || sticky.getAttribute('aria-label') || 'Buy';
+      if (!sticky || !sticky.hasAttribute('data-wen-product') || !button || !url || !price) return;
+      const label = button.textContent.trim() || sticky.getAttribute('aria-label') || 'Buy';
       sticky.setAttribute('href', url);
       sticky.setAttribute('data-wen-price', Number(price).toFixed(2));
       sticky.setAttribute('data-wen-purchase-type', subscribe ? 'subscribe' : 'one_time');
@@ -1233,13 +1233,13 @@
         roots.forEach((other) => {
           if (other !== root && key && variantKey(other) === key) applyChoice(other, subscribe, { syncMatches: false });
         });
-        syncStickyCta(root, subscribe, url, price);
+        if (button) syncStickyCta(root, subscribe, url, price);
       }
     };
 
     roots.forEach((root) => {
       const fieldset = qs('[data-purchase-type]', root);
-      if (!fieldset) return;
+      if (!fieldset || !qs('.buy-card__button', root)) return;
       fieldset.addEventListener('change', (event) => {
         const input = event.target;
         if (!input || input.name == null) return;

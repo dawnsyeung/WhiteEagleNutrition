@@ -529,7 +529,7 @@ const renderBuyCard = (product, variant, { featured = false, hideShipping = fals
             <article class="buy-card${featured || bestValue ? ' buy-card--featured' : ''}${bestValue ? ' buy-card--best-value' : ''}" data-purchase-card data-one-time-url="${escapeHtml(checkoutUrlForVariant(variant))}" data-one-time-price="${escapeHtml(Number(variant.price.amount).toFixed(2))}"${subscribeAttrs}>
               ${eyebrow ? `<p class="buy-card__eyebrow">${eyebrow}</p>` : ''}
               <h3>${escapeHtml(label)}</h3>
-              ${purchaseTypeFieldset(product, variant, { name: `purchase-${numericId(variant.id)}`, subscribeDefault })}
+              ${isInStock ? purchaseTypeFieldset(product, variant, { name: `purchase-${numericId(variant.id)}`, subscribeDefault }) : ''}
               <p class="buy-card__price"><strong data-purchase-price>${escapeHtml(formatMoney(displayPrice))}</strong> ${escapeHtml(variant.price.currencyCode)}${
                 subscribeDefault ? '<span class="buy-card__cadence">/month</span>' : ''
               }</p>${
