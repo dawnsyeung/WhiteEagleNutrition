@@ -5,7 +5,13 @@ const read = (path) => fs.readFileSync(path, 'utf8');
 const ids = ['46258125406348', '46258125439116', '46258125471884', '46258125504652', '49700309139596', '50004793098380', '49929034498188', '50446087487628'];
 test('product hub has direct purchase links for every current displayed variant', () => {
   const html = read('products.html');
-  for (const id of ids) assert.ok(html.includes(`href="https://whiteeaglenutrition.myshopify.com/cart/${id}:1"`));
+  for (const id of ids) {
+    assert.ok(
+      html.includes(`href="https://whiteeaglenutrition.myshopify.com/cart/${id}:1"`) ||
+        html.includes(`cart/add?id=${id}&amp;quantity=1&amp;selling_plan=3870621836`) ||
+        html.includes(`cart/add?id=${id}&quantity=1&selling_plan=3870621836`)
+    );
+  }
   assert.ok(!html.includes('50453640216716'));
   assert.ok(html.includes('$2250.00'));
   assert.ok(!html.includes('1950.00'));
@@ -51,8 +57,14 @@ test('frass product page leads with garden-fertilizer benefits', () => {
   assert.ok(html.includes('vegetable gardens, tomatoes and peppers, raised beds, and tired soil'));
   assert.ok(html.includes('Condition your soil for the season'));
   assert.ok(html.includes('as soon as the ground can be worked, 2–4 weeks before planting'));
-  assert.ok(html.indexOf('Condition your soil for the season') < html.indexOf('hero-price'));
   assert.ok(html.indexOf('hero-price') < html.indexOf('Buy Frass Soil Amendment, 2lb Bag'));
+  assert.ok(html.indexOf('Buy Frass Soil Amendment, 2lb Bag') < html.indexOf('Condition your soil for the season'));
+  assert.ok(html.includes('Free shipping in the contiguous US'));
+  assert.ok(html.includes('Subscribe monthly &amp; save 10%'));
+  assert.ok(html.includes('One-time purchase'));
+  assert.ok(html.includes('Skip or cancel anytime'));
+  assert.ok(html.includes('selling_plan=3870621836'));
+  assert.ok(html.includes('cart/add?id=49929034498188'));
   assert.ok(html.includes('Great for'));
   assert.ok(html.includes('Tomatoes &amp; peppers'));
   assert.ok(html.includes('Raised beds'));
@@ -84,6 +96,30 @@ test('frass product page leads with garden-fertilizer benefits', () => {
     const otherHtml = read(`products/${file}`);
     assert.equal(otherHtml.includes('frass-benefits'), false, file);
     assert.equal(otherHtml.includes('origin-badge'), false, file);
+  }
+});
+test('dried BSFL page shows subscribe default, unit prices, and best-value 25 lb bag', () => {
+  const html = read('products/2lb-bag-of-whole-dried-black-soldier-fly-larvae-bsfl.html');
+  assert.ok(html.includes('hero-price'));
+  assert.ok(html.includes('Free shipping in the contiguous US'));
+  assert.ok(html.includes('Subscribe monthly &amp; save 10%'));
+  assert.ok(html.includes('One-time purchase'));
+  assert.ok(html.includes('Skip or cancel anytime'));
+  assert.ok(html.includes('$8.64') || html.includes('$9.60'));
+  assert.ok(html.includes('per lb'));
+  assert.ok(html.includes('Best value'));
+  assert.ok(html.includes('$4.10') || html.includes('$4.56'));
+  assert.ok(html.includes('$102.59'));
+  assert.ok(html.includes('https://whiteeaglenutrition.myshopify.com/cart/add?id=46258125471884&amp;quantity=1&amp;selling_plan=3870621836'));
+  assert.ok(html.includes('data-wen-purchase-type="subscribe"'));
+  assert.ok(html.indexOf('hero-price') < html.indexOf('Buy 10 LB BAG (160 OZ)'));
+});
+test('live larvae and sample pages do not offer the subscription selling plan', () => {
+  for (const file of ['live-black-soldier-fly-larvae-8-oz-cup.html', 'free-bsfl-sample.html']) {
+    const html = read(`products/${file}`);
+    assert.equal(html.includes('selling_plan=3870621836'), false, file);
+    assert.equal(html.includes('Subscribe monthly'), false, file);
+    assert.equal(html.includes('data-subscribe-url'), false, file);
   }
 });
 test('sample product descriptions are complete sentences', () => {

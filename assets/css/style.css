@@ -4727,10 +4727,21 @@ button {
       background-color 200ms ease;
   }
 
-  .mobile-shop-cta.is-scrolling {
+  .mobile-shop-cta.is-scrolling,
+  .page-product-detail .mobile-shop-cta.is-hero-visible {
     translate: 0 calc(100% + 1.25rem);
     opacity: 0;
     pointer-events: none;
+  }
+
+  .page-product-detail .scroll-top {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .page-product-detail .scroll-top.is-visible {
+    opacity: 1;
+    pointer-events: auto;
   }
 
   .site-footer {
@@ -5248,6 +5259,97 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--color-text);
 }
 
+.purchase-panel {
+  margin: 0.75rem 0 1rem;
+  padding: 0.9rem 0.95rem 1rem;
+  border: 1px solid rgba(139, 126, 93, 0.55);
+  border-radius: var(--radius-md);
+  background: #fff;
+  max-width: 36rem;
+}
+
+.hero-shipping {
+  margin: 0 0 0.35rem;
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+.trust-cues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.55rem 0 0.85rem;
+  padding: 0;
+  list-style: none;
+}
+
+.trust-cues li {
+  margin: 0;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: #fff7ef;
+  border: 1px solid rgba(161, 68, 12, 0.28);
+  color: var(--color-primary-dark);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.purchase-type {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0 0 0.7rem;
+  padding: 0;
+  border: 0;
+}
+
+.purchase-type__option {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid rgba(139, 126, 93, 0.7);
+  border-radius: 0.75rem;
+  background: #fff;
+  cursor: pointer;
+}
+
+.purchase-type__option.is-selected {
+  border-color: #e86e12;
+  background: #fff7ef;
+  box-shadow: 0 0 0 1px #e86e12;
+}
+
+.purchase-type__option span {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.purchase-type__option small {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.purchase-type__note,
+.buy-card__cadence {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.88rem;
+}
+
+.buy-card--best-value {
+  border-color: #2b5f4c;
+  box-shadow: 0 8px 20px rgba(43, 95, 76, 0.12);
+}
+
+.buy-card--best-value .buy-card__eyebrow {
+  color: #2b5f4c;
+}
+
+.mobile-shop-cta [data-sticky-price] {
+  font-weight: 800;
+}
+
 .frass-benefits {
   margin: 0 0 1.25rem;
   padding: 1rem 1.1rem;
@@ -5402,7 +5504,15 @@ h1, h2, h3, h4, h5, h6 {
   }
 
   .page-product-detail .page-hero__content .nellies-logo-panel img {
-    width: min(100%, 180px);
+    width: min(100%, 132px);
+  }
+
+  .page-product-detail .page-hero h1 {
+    font-size: clamp(1.45rem, 6.4vw, 1.85rem);
+  }
+
+  .page-product-detail .purchase-panel {
+    padding: 0.75rem;
   }
 }
 
