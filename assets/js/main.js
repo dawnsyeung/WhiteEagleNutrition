@@ -1179,7 +1179,27 @@
     const roots = qsa('[data-purchase-panel], [data-purchase-card]');
     if (!roots.length) return;
 
-    const applyChoice = (root, subscribe) => {
+    const variantKey = (root) => {
+      const match = String(root.getAttribute('data-one-time-url') || '').match(/\/cart\/(\d+):1/);
+      return match ? match[1] : '';
+    };
+
+    const syncStickyCta = (root, subscribe, url, price) => {
+      const sticky = qs('.mobile-shop-cta');
+      if (!sticky || !sticky.hasAttribute('data-wen-product') || !url || !price) return;
+      const button = qs('.buy-card__button', root);
+      const label = (button && button.textContent.trim()) || sticky.getAttribute('aria-label') || 'Buy';
+      sticky.setAttribute('href', url);
+      sticky.setAttribute('data-wen-price', Number(price).toFixed(2));
+      sticky.setAttribute('data-wen-purchase-type', subscribe ? 'subscribe' : 'one_time');
+      if (button && button.getAttribute('data-wen-variant')) {
+        sticky.setAttribute('data-wen-variant', button.getAttribute('data-wen-variant'));
+      }
+      sticky.setAttribute('aria-label', label);
+      sticky.innerHTML = `<span data-sticky-price>${formatMoney(price)}${subscribe ? '/mo' : ''}</span> · ${label}`;
+    };
+
+    const applyChoice = (root, subscribe, { syncMatches = true } = {}) => {
       const url = subscribe ? root.getAttribute('data-subscribe-url') : root.getAttribute('data-one-time-url');
       const price = subscribe ? root.getAttribute('data-subscribe-price') : root.getAttribute('data-one-time-price');
       const button = qs('.buy-card__button', root);
@@ -1188,6 +1208,7 @@
       const cadence = qs('.buy-card__cadence', root);
       qsa('.purchase-type__option', root).forEach((option) => {
         const input = qs('input', option);
+        if (input) input.checked = input.value === (subscribe ? 'subscribe' : 'one_time');
         option.classList.toggle('is-selected', Boolean(input && input.checked));
       });
       if (priceNode && price) priceNode.textContent = formatMoney(price);
@@ -1207,15 +1228,12 @@
         button.setAttribute('data-wen-price', Number(price).toFixed(2));
         button.setAttribute('data-wen-purchase-type', subscribe ? 'subscribe' : 'one_time');
       }
-      if (root.hasAttribute('data-purchase-panel')) {
-        const sticky = qs('.mobile-shop-cta');
-        if (sticky && url) {
-          sticky.setAttribute('href', url);
-          sticky.setAttribute('data-wen-price', Number(price).toFixed(2));
-          sticky.setAttribute('data-wen-purchase-type', subscribe ? 'subscribe' : 'one_time');
-          const stickyPrice = qs('[data-sticky-price]', sticky);
-          if (stickyPrice) stickyPrice.textContent = `${formatMoney(price)}${subscribe ? '/mo' : ''}`;
-        }
+      if (syncMatches) {
+        const key = variantKey(root);
+        roots.forEach((other) => {
+          if (other !== root && key && variantKey(other) === key) applyChoice(other, subscribe, { syncMatches: false });
+        });
+        syncStickyCta(root, subscribe, url, price);
       }
     };
 
