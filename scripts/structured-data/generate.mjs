@@ -11,7 +11,6 @@ import {
   buildWebsite,
   canonicalUrl,
   serializeJsonLd,
-  variantOfferUrl,
   withFragment,
 } from './lib/schema.mjs';
 import {
@@ -22,12 +21,17 @@ import {
   POSTHOG_SNIPPET,
   SAMPLE_PRODUCT_ID,
   buyButtonLabel,
+  checkoutUrlForVariant,
+  defaultPurchaseType,
   featuredDriedBags,
   formatMoney,
+  numericId,
   pricePerPound,
+  productOffersSubscription,
   sanitizeMetaDescription,
   shippingNoteForVariant,
   sortVariantsForSale,
+  subscribePriceAmount,
   variantLabel,
 } from './lib/commerce.mjs';
 
@@ -93,6 +97,8 @@ const FRASS_REVIEW_HTML = `      <section class="ehome-reviews frass-review" ari
 const FRASS_SAMPLE_CTA_HTML = `<a class="btn btn-outline" href="${FRASS_SAMPLE_CART_URL}" data-wen-product="Frass Soil Amendment Sample, 1 lb" data-wen-variant="Frass Soil Amendment Sample, 1 lb" data-wen-price="5.00" data-wen-currency="USD">Try a sample</a>`;
 const SHIPPING_POLICY_LINK = `<a href="/shipping">Read shipping details</a>`;
 const FRASS_SHIPPING_HTML = `Free standard shipping in the lower 48. Ships within 48 hours from Bleiblerville, TX. ${SHIPPING_POLICY_LINK}.`;
+const FREE_SHIPPING_CUE = 'Free shipping in the contiguous US';
+const SUBSCRIBE_NOTE = 'Skip or cancel anytime';
 
 const ROOT = process.cwd();
 const PRODUCT_FOOTER = await fs.readFile(path.join(ROOT, 'scripts/structured-data/templates/product-footer.html'), 'utf8');
@@ -473,27 +479,67 @@ const buildProductDetailGraph = ({ organization, mappedProduct }) => ({
   ],
 });
 
-const buyLinkAttrs = (product, variant) =>
-  [
+const buyLinkAttrs = (product, variant, { subscribe = false } = {}) => {
+  const price = subscribe ? subscribePriceAmount(variant.price.amount) : Number(variant.price.amount);
+  return [
     `data-wen-product="${escapeHtml(product.title)}"`,
     `data-wen-variant="${escapeHtml(variantLabel(product, variant))}"`,
-    `data-wen-price="${escapeHtml(Number(variant.price.amount).toFixed(2))}"`,
+    `data-wen-price="${escapeHtml(price.toFixed(2))}"`,
     `data-wen-currency="${escapeHtml(variant.price.currencyCode)}"`,
+    `data-wen-purchase-type="${subscribe ? 'subscribe' : 'one_time'}"`,
   ].join(' ');
+};
 
-const renderBuyCard = (product, variant, { featured = false, hideShipping = false } = {}) => {
+const purchaseTypeFieldset = (product, variant, { name, subscribeDefault = false } = {}) => {
+  if (!productOffersSubscription(product)) return '';
+  const oneTime = formatMoney(variant.price.amount);
+  const subscribe = formatMoney(subscribePriceAmount(variant.price.amount));
+  return `
+              <fieldset class="purchase-type" data-purchase-type>
+                <legend class="sr-only">Purchase type</legend>
+                <label class="purchase-type__option${subscribeDefault ? ' is-selected' : ''}">
+                  <input type="radio" name="${escapeHtml(name)}" value="subscribe"${subscribeDefault ? ' checked' : ''} />
+                  <span><strong>Subscribe monthly &amp; save 10%</strong><small>${escapeHtml(subscribe)}/month</small></span>
+                </label>
+                <label class="purchase-type__option${subscribeDefault ? '' : ' is-selected'}">
+                  <input type="radio" name="${escapeHtml(name)}" value="one_time"${subscribeDefault ? '' : ' checked'} />
+                  <span><strong>One-time purchase</strong><small>${escapeHtml(oneTime)}</small></span>
+                </label>
+                <p class="purchase-type__note">${SUBSCRIBE_NOTE}</p>
+              </fieldset>`;
+};
+
+const selectedPriceAmount = (product, variant) =>
+  defaultPurchaseType(product) === 'subscribe' && productOffersSubscription(product)
+    ? subscribePriceAmount(variant.price.amount)
+    : Number(variant.price.amount);
+
+const renderBuyCard = (product, variant, { featured = false, hideShipping = false, bestValue = false } = {}) => {
   const isInStock = variant.availableForSale;
-  const variantUrl = variantOfferUrl(product.purchaseBaseUrl || product.detailUrl, variant.id);
+  const subscribeDefault = defaultPurchaseType(product) === 'subscribe' && productOffersSubscription(product);
+  const variantUrl = checkoutUrlForVariant(variant, { subscribe: subscribeDefault });
   const perPound = pricePerPound(variant);
   const label = variantLabel(product, variant);
+  const displayPrice = selectedPriceAmount(product, variant);
+  const eyebrow = bestValue ? 'Best value' : featured ? 'Larger bag' : '';
+  const subscribeAttrs = productOffersSubscription(product)
+    ? ` data-subscribe-url="${escapeHtml(checkoutUrlForVariant(variant, { subscribe: true }))}" data-subscribe-price="${escapeHtml(subscribePriceAmount(variant.price.amount).toFixed(2))}"`
+    : '';
   return `
-            <article class="buy-card${featured ? ' buy-card--featured' : ''}">
-              ${featured ? '<p class="buy-card__eyebrow">Larger bag</p>' : ''}
+            <article class="buy-card${featured || bestValue ? ' buy-card--featured' : ''}${bestValue ? ' buy-card--best-value' : ''}" data-purchase-card data-one-time-url="${escapeHtml(checkoutUrlForVariant(variant))}" data-one-time-price="${escapeHtml(Number(variant.price.amount).toFixed(2))}"${subscribeAttrs}>
+              ${eyebrow ? `<p class="buy-card__eyebrow">${eyebrow}</p>` : ''}
               <h3>${escapeHtml(label)}</h3>
-              <p class="buy-card__price"><strong>${escapeHtml(formatMoney(variant.price.amount))}</strong> ${escapeHtml(variant.price.currencyCode)}</p>${
+              ${isInStock ? purchaseTypeFieldset(product, variant, { name: `purchase-${numericId(variant.id)}`, subscribeDefault }) : ''}
+              <p class="buy-card__price"><strong data-purchase-price>${escapeHtml(formatMoney(displayPrice))}</strong> ${escapeHtml(variant.price.currencyCode)}${
+                subscribeDefault ? '<span class="buy-card__cadence">/month</span>' : ''
+              }</p>${
                 product.id === FRASS_PRODUCT_ID ? `\n              ${FRASS_ORIGIN_CALLOUT_HTML}` : ''
               }
-              ${perPound ? `<p class="buy-card__unit">${escapeHtml(formatMoney(perPound))} per lb</p>` : ''}
+              ${
+                perPound
+                  ? `<p class="buy-card__unit"><span data-purchase-unit>${escapeHtml(formatMoney(subscribeDefault ? subscribePriceAmount(perPound) : perPound))}</span> per lb</p>`
+                  : ''
+              }
               <p><strong>Availability:</strong> ${escapeHtml(isInStock ? 'In stock' : 'Out of stock')}</p>
               ${
                 hideShipping
@@ -502,7 +548,7 @@ const renderBuyCard = (product, variant, { featured = false, hideShipping = fals
               }
               ${
                 isInStock
-                  ? `<a class="btn btn-primary buy-card__button" href="${escapeHtml(variantUrl)}" ${buyLinkAttrs(product, variant)}>${escapeHtml(buyButtonLabel(product, variant))}</a>`
+                  ? `<a class="btn btn-primary buy-card__button" href="${escapeHtml(variantUrl)}" ${buyLinkAttrs(product, variant, { subscribe: subscribeDefault })}>${escapeHtml(buyButtonLabel(product, variant))}</a>`
                   : '<span class="btn btn-outline" aria-disabled="true">Out of stock</span>'
               }
             </article>`;
@@ -515,6 +561,7 @@ const renderHomepageBagsHtml = (driedProduct, sampleProduct) => {
     .map((variant) =>
       renderBuyCard(driedProduct, variant, {
         featured: /^(10|25) LB/i.test(variant.title || ''),
+        bestValue: /^25 LB/i.test(variant.title || ''),
       })
     )
     .join('\n');
@@ -540,6 +587,7 @@ const renderDirectPurchaseHtml = (product) => {
     .map((variant) =>
       renderBuyCard(product, variant, {
         featured: product.id === DRIED_BSFL_PRODUCT_ID && /^(10|25) LB/i.test(variant.title || ''),
+        bestValue: product.id === DRIED_BSFL_PRODUCT_ID && /^25 LB/i.test(variant.title || ''),
       })
     )
     .join('\n');
@@ -557,13 +605,25 @@ const renderProductDetailHtml = ({ mappedProduct, jsonLdGraph, sampleProduct }) 
     .map((variant) =>
       renderBuyCard(mappedProduct, variant, {
         featured: mappedProduct.id === DRIED_BSFL_PRODUCT_ID && /^(10|25) LB/i.test(variant.title || ''),
+        bestValue: mappedProduct.id === DRIED_BSFL_PRODUCT_ID && /^25 LB/i.test(variant.title || ''),
         hideShipping: isFrass,
       })
     )
     .join('\n');
   const primaryVariant = orderedVariants.find((variant) => variant.availableForSale);
-  const primaryUrl = primaryVariant ? variantOfferUrl(mappedProduct.purchaseBaseUrl, primaryVariant.id) : '#variant-options-heading';
+  const subscribeDefault = defaultPurchaseType(mappedProduct) === 'subscribe' && productOffersSubscription(mappedProduct);
+  const primaryUrl = primaryVariant
+    ? checkoutUrlForVariant(primaryVariant, { subscribe: subscribeDefault })
+    : '#variant-options-heading';
   const primaryLabel = primaryVariant ? buyButtonLabel(mappedProduct, primaryVariant) : 'Out of stock';
+  const primaryPrice = primaryVariant ? selectedPriceAmount(mappedProduct, primaryVariant) : null;
+  const trustCuesHtml = isFrass
+    ? `<ul class="trust-cues"><li>Made in Texas, USA</li><li>5-star garden review</li></ul>`
+    : mappedProduct.id === DRIED_BSFL_PRODUCT_ID
+      ? `<ul class="trust-cues"><li>Texas-rooted</li><li>5.0 on Google</li></ul>`
+      : mappedProduct.id === SAMPLE_PRODUCT_ID
+        ? `<ul class="trust-cues"><li>Texas-rooted</li></ul>`
+        : `<ul class="trust-cues"><li>Grown in Texas, USA</li></ul>`;
   const sampleCta =
     mappedProduct.id === DRIED_BSFL_PRODUCT_ID && sampleProduct?.variants?.[0]
       ? `<a class="btn btn-outline" href="/products/free-bsfl-sample">Try the $5 sample</a>`
@@ -577,6 +637,32 @@ const renderProductDetailHtml = ({ mappedProduct, jsonLdGraph, sampleProduct }) 
     : primaryVariant
       ? `${escapeHtml(shippingNoteForVariant(primaryVariant))} ${SHIPPING_POLICY_LINK}.`
       : `${SHIPPING_POLICY_LINK}.`;
+  const purchasePanelHtml = primaryVariant
+    ? `<div class="purchase-panel" data-purchase-panel data-one-time-url="${escapeHtml(checkoutUrlForVariant(primaryVariant))}" data-one-time-price="${escapeHtml(Number(primaryVariant.price.amount).toFixed(2))}"${
+        productOffersSubscription(mappedProduct)
+          ? ` data-subscribe-url="${escapeHtml(checkoutUrlForVariant(primaryVariant, { subscribe: true }))}" data-subscribe-price="${escapeHtml(subscribePriceAmount(primaryVariant.price.amount).toFixed(2))}"`
+          : ''
+      }>
+              ${purchaseTypeFieldset(mappedProduct, primaryVariant, { name: 'purchase-hero', subscribeDefault })}
+              <p class="hero-price buy-card__price"><strong data-purchase-price>${escapeHtml(formatMoney(primaryPrice))}</strong> ${escapeHtml(primaryVariant.price.currencyCode)}${
+                subscribeDefault ? '<span class="buy-card__cadence">/month</span>' : ''
+              }</p>
+              <p class="hero-shipping"><strong>${FREE_SHIPPING_CUE}</strong></p>
+              <p class="buy-card__shipping">${shippingSummary}</p>
+              ${trustCuesHtml}
+              <div class="cta__buttons">
+                <a class="btn btn-primary buy-card__button" href="${escapeHtml(primaryUrl)}" ${buyLinkAttrs(mappedProduct, primaryVariant, { subscribe: subscribeDefault })}>${escapeHtml(primaryLabel)}</a>
+                <a class="btn btn-outline" href="#variant-options-heading">See all options</a>
+                ${sampleCta}
+              </div>
+            </div>`
+    : `<div class="purchase-panel">
+              <p class="hero-shipping"><strong>${FREE_SHIPPING_CUE}</strong></p>
+              ${trustCuesHtml}
+              <div class="cta__buttons">
+                <span class="btn btn-outline" aria-disabled="true">Out of stock</span>
+              </div>
+            </div>`;
 
   const imageCards = mappedProduct.images
     .map(
@@ -672,41 +758,17 @@ ${serializeJsonLd(jsonLdGraph)
           <div class="page-hero__content">
 ${isFrass ? `${NELLIES_GARDEN_LOGO_HTML}\n` : ''}            <p class="eyebrow">${isFrass ? 'Made in Texas, USA' : 'White Eagle Nutrition product detail'}</p>
             <h1>${escapeHtml(pageHeading)}</h1>
+            ${purchasePanelHtml}
 ${
   isFrass
     ? `            ${FRASS_HERO_COPY_HTML}
             ${FRASS_SEASONAL_HTML}
             ${FRASS_ORIGIN_BADGE_HTML}
-${
-  primaryVariant
-    ? `            <p class="hero-price buy-card__price"><strong>${escapeHtml(formatMoney(primaryVariant.price.amount))}</strong> ${escapeHtml(primaryVariant.price.currencyCode)}</p>
-`
-    : ''
-}            <p class="buy-card__shipping">${shippingSummary}</p>
-            <div class="cta__buttons">
-              ${
-                primaryVariant
-                  ? `<a class="btn btn-primary buy-card__button" href="${escapeHtml(primaryUrl)}" ${buyLinkAttrs(mappedProduct, primaryVariant)}>${escapeHtml(primaryLabel)}</a>`
-                  : '<span class="btn btn-outline" aria-disabled="true">Out of stock</span>'
-              }
-              <a class="btn btn-outline" href="#variant-options-heading">See all options</a>
-              ${sampleCta}
-            </div>
             ${FRASS_GREAT_FOR_HTML}
             ${FRASS_BENEFITS_HTML}
             ${FRASS_DIRECTIONS_HTML}
             <p>${escapeHtml(mappedProduct.description)}</p>`
-    : `            <p>${escapeHtml(mappedProduct.description)}</p>
-            <p class="buy-card__shipping">${shippingSummary}</p>
-            <div class="cta__buttons">
-              ${
-                primaryVariant
-                  ? `<a class="btn btn-primary buy-card__button" href="${escapeHtml(primaryUrl)}" ${buyLinkAttrs(mappedProduct, primaryVariant)}>${escapeHtml(primaryLabel)}</a>`
-                  : '<span class="btn btn-outline" aria-disabled="true">Out of stock</span>'
-              }
-              <a class="btn btn-outline" href="#variant-options-heading">See all options</a>
-              ${sampleCta}
-            </div>`
+    : `            <p>${escapeHtml(mappedProduct.description)}</p>`
 }
           </div>
           <div class="page-hero__visual" role="presentation">
@@ -744,7 +806,7 @@ ${PRODUCT_FOOTER}
 
     ${
       primaryVariant
-        ? `<a class="mobile-shop-cta" href="${escapeHtml(primaryUrl)}" ${buyLinkAttrs(mappedProduct, primaryVariant)} aria-label="${escapeHtml(primaryLabel)}">${escapeHtml(primaryLabel)}</a>`
+        ? `<a class="mobile-shop-cta" href="${escapeHtml(primaryUrl)}" ${buyLinkAttrs(mappedProduct, primaryVariant, { subscribe: subscribeDefault })} aria-label="${escapeHtml(primaryLabel)}"><span data-sticky-price>${escapeHtml(formatMoney(primaryPrice))}${subscribeDefault ? '/mo' : ''}</span> · ${escapeHtml(primaryLabel)}</a>`
         : '<span class="mobile-shop-cta" aria-disabled="true">Out of stock</span>'
     }
     <a href="#top" class="scroll-top" aria-label="Back to top">↑</a>

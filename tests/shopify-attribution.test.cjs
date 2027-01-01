@@ -41,6 +41,15 @@ for(const [folder,file,site] of [['wen', 'assets/js/main.js', 'whiteeaglenutriti
   assert.equal(u.searchParams.get('utm_campaign'),'holiday_stocking_2026');
   assert.equal(u.searchParams.get('utm_source'),site);
  });
+ test(`${folder}: selling plan query stays on subscription checkout links`,()=>{
+  const r=run({href:`https://${site}/products/2lb-bag-of-whole-dried-black-soldier-fly-larvae-bsfl?utm_source=facebook&utm_medium=paid&gclid=KeepPlan`});
+  const u=new URL(r.click('https://whiteeaglenutrition.myshopify.com/cart/add?id=46258125504652&quantity=1&selling_plan=3870621836&return_to=%2Fcheckout%3Fskip_shop_pay%3Dtrue'));
+  assert.equal(u.searchParams.get('selling_plan'),'3870621836');
+  assert.equal(u.searchParams.get('id'),'46258125504652');
+  assert.equal(u.pathname,'/cart/add');
+  assert.equal(u.searchParams.get('utm_source'),'facebook');
+  assert.equal(u.searchParams.get('gclid'),'KeepPlan');
+ });
  test(`${folder}: inbound campaign UTMs copy onto Shopify links`,()=>{
   const r=run({href:`https://${site}/products/2lb-bag-of-whole-dried-black-soldier-fly-larvae-bsfl?utm_source=google&utm_medium=cpc&utm_campaign=bsfl_bags&gclid=ClickKeep`});
   const u=new URL(r.click('https://whiteeaglenutrition.myshopify.com/cart/123:1'));

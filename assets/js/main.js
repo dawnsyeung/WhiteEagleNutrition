@@ -1174,6 +1174,80 @@
     window.addEventListener('hashchange', routeToBuyAnchor);
   };
 
+  const setupPurchaseOptions = () => {
+    const formatMoney = (amount) => `$${Number(amount).toFixed(2)}`;
+    const roots = qsa('[data-purchase-panel], [data-purchase-card]');
+    if (!roots.length) return;
+
+    const variantKey = (root) => {
+      const match = String(root.getAttribute('data-one-time-url') || '').match(/\/cart\/(\d+):1/);
+      return match ? match[1] : '';
+    };
+
+    const syncStickyCta = (root, subscribe, url, price) => {
+      const sticky = qs('.mobile-shop-cta');
+      const button = qs('.buy-card__button', root);
+      if (!sticky || !sticky.hasAttribute('data-wen-product') || !button || !url || !price) return;
+      const label = button.textContent.trim() || sticky.getAttribute('aria-label') || 'Buy';
+      sticky.setAttribute('href', url);
+      sticky.setAttribute('data-wen-price', Number(price).toFixed(2));
+      sticky.setAttribute('data-wen-purchase-type', subscribe ? 'subscribe' : 'one_time');
+      if (button && button.getAttribute('data-wen-variant')) {
+        sticky.setAttribute('data-wen-variant', button.getAttribute('data-wen-variant'));
+      }
+      sticky.setAttribute('aria-label', label);
+      sticky.innerHTML = `<span data-sticky-price>${formatMoney(price)}${subscribe ? '/mo' : ''}</span> · ${label}`;
+    };
+
+    const applyChoice = (root, subscribe, { syncMatches = true } = {}) => {
+      const url = subscribe ? root.getAttribute('data-subscribe-url') : root.getAttribute('data-one-time-url');
+      const price = subscribe ? root.getAttribute('data-subscribe-price') : root.getAttribute('data-one-time-price');
+      const button = qs('.buy-card__button', root);
+      const priceNode = qs('[data-purchase-price]', root);
+      const unitNode = qs('[data-purchase-unit]', root);
+      const cadence = qs('.buy-card__cadence', root);
+      qsa('.purchase-type__option', root).forEach((option) => {
+        const input = qs('input', option);
+        if (input) input.checked = input.value === (subscribe ? 'subscribe' : 'one_time');
+        option.classList.toggle('is-selected', Boolean(input && input.checked));
+      });
+      if (priceNode && price) priceNode.textContent = formatMoney(price);
+      if (unitNode && price) {
+        const poundsMatch = (qs('h3', root)?.textContent || '').match(/(\d+(?:\.\d+)?)\s*LB/i);
+        if (poundsMatch) unitNode.textContent = formatMoney(Number(price) / Number(poundsMatch[1]));
+      }
+      if (cadence) cadence.hidden = !subscribe;
+      else if (subscribe && priceNode && priceNode.parentElement && !qs('.buy-card__cadence', priceNode.parentElement)) {
+        const span = document.createElement('span');
+        span.className = 'buy-card__cadence';
+        span.textContent = '/month';
+        priceNode.parentElement.appendChild(span);
+      }
+      if (button && url) {
+        button.setAttribute('href', url);
+        button.setAttribute('data-wen-price', Number(price).toFixed(2));
+        button.setAttribute('data-wen-purchase-type', subscribe ? 'subscribe' : 'one_time');
+      }
+      if (syncMatches) {
+        const key = variantKey(root);
+        roots.forEach((other) => {
+          if (other !== root && key && variantKey(other) === key) applyChoice(other, subscribe, { syncMatches: false });
+        });
+        if (button) syncStickyCta(root, subscribe, url, price);
+      }
+    };
+
+    roots.forEach((root) => {
+      const fieldset = qs('[data-purchase-type]', root);
+      if (!fieldset || !qs('.buy-card__button', root)) return;
+      fieldset.addEventListener('change', (event) => {
+        const input = event.target;
+        if (!input || input.name == null) return;
+        applyChoice(root, input.value === 'subscribe');
+      });
+    });
+  };
+
   const setupMobileShopCta = () => {
     const cta = qs('.mobile-shop-cta');
     if (!cta) return;
@@ -1181,6 +1255,14 @@
     let ticking = false;
     let lastY = window.scrollY;
     let hideTimer;
+
+    const heroBuy = qs('.purchase-panel .buy-card__button');
+    const syncHeroVisibility = () => {
+      if (!heroBuy || typeof heroBuy.getBoundingClientRect !== 'function') return;
+      const rect = heroBuy.getBoundingClientRect();
+      const heroBuyVisible = rect.bottom > 72 && rect.top < window.innerHeight - 12;
+      cta.classList.toggle('is-hero-visible', heroBuyVisible);
+    };
 
     const onScroll = () => {
       const y = window.scrollY;
@@ -1192,6 +1274,7 @@
       } else if (scrollingUp) {
         cta.classList.remove('is-scrolling');
       }
+      syncHeroVisibility();
 
       lastY = y;
       window.clearTimeout(hideTimer);
@@ -1209,6 +1292,15 @@
       },
       { passive: true }
     );
+    syncHeroVisibility();
+    window.addEventListener('resize', syncHeroVisibility);
+
+    const scrollTop = qs('.scroll-top');
+    if (scrollTop && document.body.classList.contains('page-product-detail')) {
+      const syncScrollTop = () => scrollTop.classList.toggle('is-visible', window.scrollY > 240);
+      syncScrollTop();
+      window.addEventListener('scroll', syncScrollTop, { passive: true });
+    }
   };
 
   const updateYear = () => {
@@ -1245,6 +1337,7 @@
     setupNonSubmittingSearchForms();
     setupFrassBuyAnchorRouting();
     setupMobileShopCta();
+    setupPurchaseOptions();
     setupPwa();
     setupInstallPrompt();
     updateYear();
@@ -1376,7 +1469,8 @@
         product_name: attr('data-wen-product') || undefined,
         variant_name: attr('data-wen-variant') || undefined,
         price: price ? Number(price) : undefined,
-        currency: attr('data-wen-currency') || undefined
+        currency: attr('data-wen-currency') || undefined,
+        purchase_type: attr('data-wen-purchase-type') || (target.searchParams.get('selling_plan') ? 'subscribe' : 'one_time')
       });
     }
   }, true);
